@@ -1,0 +1,82 @@
+<!-- Estrutura do Card de Ativo -->
+<div class="card-ativo">
+  <div class="card-header">
+    <span class="card-kicker">Oportunidade Privada</span>
+    <h3 class="card-title">Equity Industrial</h3>
+  </div>
+  
+  <div class="card-metrics">
+    <div class="metric">
+      <span class="label">EBITDA</span>
+      <span class="value">R$ 2.4M</span>
+    </div>
+    <div class="metric">
+      <span class="label">Margem</span>
+      <span class="value">28%</span>
+    </div>
+  </div>
+
+  <button class="cta-action">Solicitar Memorando</button>
+</div>
+
+<style>
+  .card-ativo {
+    background: #fdfdfd; /* Off-white luxo */
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 24px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease;
+  }
+
+  .card-ativo:hover {
+    transform: translateY(-5px);
+    border-color: #127749; /* Verde Rolex no hover */
+  }
+
+  .card-kicker {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #767676;
+    font-weight: 500;
+  }
+
+  .card-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #212121;
+    margin-top: 8px;
+  }
+
+  .card-metrics {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+  }
+
+  .metric { display: flex; flex-direction: column; }
+  .metric .label { font-size: 0.7rem; color: #767676; }
+  .metric .value { font-weight: 600; color: #111; font-size: 1.1rem; }
+
+  .cta-action {
+    background: #127749; /* Verde Rolex */
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .cta-action:hover {
+    background: #0b3e27;
+  }
+</style>

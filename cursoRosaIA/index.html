@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>ARAWORLD | Recordações Esportivas e de Eventos em um Clique</title>
+    <meta name="description" content="A ARAWORLD é a startup líder em recordações. Conectamos fotógrafos profissionais e clientes em uma plataforma rápida, segura e inteligente. Compre fotos e vídeos do seu campeonato ou evento instantaneamente.">
+    <meta name="keywords" content="fotografia, video, esportes, futebol, padel, surf, jiu jitsu, eventos, formatura, casamento, fotografo, comprar fotos, recordacoes">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-wrapper">
+        
+        <!-- HEADER / NAVIGATION -->
+        <header class="app-header">
+            <div class="header-logo" id="header-logo-home" style="cursor: pointer;">
+                <div class="logo-symbol">
+                    <!-- Stylized Hawk/Aperture Logo (Araworld Trademark) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="24" height="24">
+                        <circle cx="12" cy="12" r="10" />
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 2a10 10 0 0 1 7.54 3.42l-5.08 5.08" />
+                        <path d="M22 12a10 10 0 0 1-3.42 7.54l-5.08-5.08" />
+                        <path d="M12 22a10 10 0 0 1-7.54-3.42l5.08-5.08" />
+                        <path d="M2 12a10 10 0 0 1 3.42-7.54l5.08 5.08" />
+                    </svg>
+                </div>
+                <div class="logo-text">ARAWORLD</div>
+            </div>
+            
+            <nav class="nav-menu" id="app-nav-menu">
+                <span class="nav-link active" id="nav-btn-home" data-target="home-view">Início</span>
+                <span class="nav-link" id="nav-btn-fotos" data-target="gallery-view">Fotos</span>
+                <span class="nav-link" id="nav-btn-videos" data-target="videos-view">Vídeos</span>
+                <span class="nav-link" id="nav-btn-card" data-target="card-creator-view">Crie seu Card</span>
+                <span class="nav-link" id="nav-btn-transmission" data-target="transmission-view">Transmissão</span>
+                <span class="nav-link" id="nav-btn-photographer-dash" data-target="photographer-dash-view" style="display: none;">Painel Fotógrafo</span>
+            </nav>
+            
+            <div class="header-actions">
+                <button class="btn-premium btn-outline" id="header-btn-cart" onclick="switchView('cart-view')">
+                    🛒 Carrinho <span class="cart-badge" id="cart-badge-count">0</span>
+                </button>
+                <button class="btn-premium btn-outline" id="btn-login-quick" onclick="openAuthModal('login')">Entrar</button>
+                <button class="btn-premium btn-gold" id="btn-signup-quick" onclick="openAuthModal('register')">Cadastrar</button>
+                <button class="btn-premium btn-gold" id="btn-toggle-role" onclick="toggleTestingRole()" style="padding: 8px 12px; font-size: 0.75rem; background: var(--accent-blue);">Modo Fotógrafo</button>
+            </div>
+            
+            <div class="menu-toggle" id="mobile-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </header>
+
+        <!-- SPA VIEWS -->
+        <main class="main-content">
+            
+            <!-- VIEW 1: HOME (LANDING PAGE) -->
+            <section id="home-view" class="spa-section active">
+                
+                <!-- HERO SECTION WITH MODERN LOGO AND SLOGAN -->
+                <section class="hero-landing">
+                    <div class="hero-landing-content">
+                        <!-- Logo Section -->
+                        <div class="logo-hero-container">
+                            <div class="logo-hero-symbol">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="120" height="120">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="M12 2a10 10 0 0 1 7.54 3.42l-5.08 5.08" />
+                                    <path d="M22 12a10 10 0 0 1-3.42 7.54l-5.08-5.08" />
+                                    <path d="M12 22a10 10 0 0 1-7.54-3.42l5.08-5.08" />
+                                    <path d="M2 12a10 10 0 0 1 3.42-7.54l5.08 5.08" />
+                                </svg>
+                            </div>
+                            <h1 class="logo-hero-text">ARAWORLD</h1>
+                        </div>
+
+                        <!-- Slogan Section -->
+                        <div class="slogan-container">
+                            <h2 class="slogan-main">Capture. Sinta. Eternize.</h2>
+                            <p class="slogan-sub">A conexão em tempo real entre você e a imagem perfeita.</p>
+                        </div>
+
+                        <!-- CTA Buttons -->
+                        <div class="landing-cta-buttons">
+                            <button class="btn-premium btn-gold btn-lg" onclick="switchView('gallery-view'); renderGalleryView()">
+                                Explorar Galeria
+                            </button>
+                            <button class="btn-premium btn-outline btn-lg" onclick="switchView('card-creator-view'); initCardCreator()">
+                                Personalizar Meu Card
+                            </button>
+                        </div>
+
+                        <!-- Scroll Indicator -->
+                        <div class="scroll-indicator">
+                            <div class="mouse-icon">
+                                <div class="wheel"></div>
+                            </div>
+                            <span class="scroll-text">Role para descobrir</span>
+                        </div>
+                    </div>
+
+                    <!-- Background Video/Overlay -->
+                    <div class="hero-landing-background">
+                        <video autoplay muted loop playsinline>
+                            <source src="intro_sports_vistas.mp4" type="video/mp4">
+                        </video>
+                        <div class="hero-overlay"></div>
+                    </div>
+                </section>
+
+                <!-- CATEGORIES SECTION -->
+                <section class="section-padding categories-section" id="categories-anchored-section">
+                    <div class="section-header">
+                        <div class="section-label">Categorias Disponíveis</div>
+                        <h2 class="section-title">Explore Seus Esportes Favoritos</h2>
+                        <p class="section-description">Encontre fotos profissionais de diversos eventos e categorias esportivas.</p>
+                    </div>
+
+                    <div class="categories-controls">
+                        <div class="search-bar-container">
+                            <span class="search-icon-inside">🔍</span>
+                            <input type="text" id="category-search-input" class="search-input" placeholder="Buscar categoria...">
+                        </div>
+                    </div>
+                    
+                    <div class="categories-grid-container" id="categories-grid-container">
+                        <!-- Categorias carregadas dinamicamente -->
+                    </div>
+                </section>
+
+                <!-- FLOW VIEW (Dinâmico) -->
+                <section id="flow-view" class="spa-section section-padding" style="display: none;">
+                    <div class="flow-container">
+                        <div class="flow-breadcrumbs" id="flow-breadcrumbs-nav">
+                            <span class="flow-crumb" onclick="goBackToHome()">Início</span>
+                            <span class="flow-separator">&gt;</span>
+                            <span class="flow-crumb active" id="breadcrumb-category">Categoria</span>
+                        </div>
+                        
+                        <div class="flow-title">
+                            <button class="flow-back-btn" id="btn-flow-back" onclick="handleFlowBack()">&larr;</button>
+                            <span id="flow-display-title">Campeonatos de Categoria</span>
+                        </div>
+                        
+                        <div class="flow-grid" id="flow-grid-container">
+                            <!-- Loaded dynamically via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FOUNDER SECTION -->
+                <section class="founder-section" style="display: none;">
+                    <div class="founder-grid">
+                        <div class="founder-info">
+                            <div class="section-label">Fundador & Objetivo</div>
+                            <h2 class="founder-title">O que nos move na <span>ARAWORLD</span></h2>
+                            <p class="founder-text">
+                                Como fundador da ARAWORLD, criei esta plataforma com um propósito claro: eliminar as barreiras entre as emoções vividas em campo, nas quadras ou nos eventos, e a recordação física que ficará para sempre.
+                            </p>
+                            <p class="founder-quote">
+                                "Nosso objetivo é dar liberdade ao fotógrafo para gerenciar suas vendas com comissão justa, rapidez instantânea via Pix e proporcionar ao cliente a emoção de rever suas conquistas em minutos, não semanas."
+                            </p>
+                        </div>
+                        <div class="founder-img-wrapper">
+                            <img src="founder_family.png" alt="Fundador da Araworld e Família" class="founder-img">
+                        </div>
+                    </div>
+                </section>
+
+            </section>
+
+            <!-- VIEW 2: GALLERY -->
+            <section id="gallery-view" class="spa-section section-padding" style="display: none;">
+                <div class="section-header">
+                    <div class="section-label">Galeria de Imagens</div>
+                    <h2 class="section-title">Encontre suas Lembranças</h2>
+                    <p class="section-description">Consulte e filtre todas as fotografias esportivas cadastradas em nosso servidor.</p>
+                </div>
+                
+                <div class="work-gallery-grid" id="gallery-grid-main">
+                    <!-- Loaded dynamically in app.js -->
+                </div>
+            </section>
+
+            <!-- VIEW 3: VIDEOS -->
+            <section id="videos-view" class="spa-section section-padding" style="display: none;">
+                <div class="section-header">
+                    <div class="section-label">Galeria de Vídeos</div>
+                    <h2 class="section-title">Registros Cinematográficos</h2>
+                    <p class="section-description">Assista e adquira os melhores lances capturados pelos videomakers da ARAWORLD.</p>
+                </div>
+                
+                <div class="work-gallery-grid" id="videos-grid-main">
+                    <!-- Loaded dynamically in app.js -->
+                </div>
+            </section>
+
+            <!-- VIEW 4: CARD CREATOR -->
+            <section id="card-creator-view" class="spa-section section-padding" style="display: none;">
+                <div class="section-header">
+                    <div class="section-label">Personalização FIFA 26</div>
+                    <h2 class="section-title">Crie seu Card de Jogador FIFA</h2>
+                    <p class="section-description">Personalize o seu card de atleta com seus atributos de química, time e foto.</p>
+                </div>
+
+                <div class="card-creator-layout" style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px 0;">
+                    <!-- Card Creator Form -->
+                    <div class="card-form-container">
+                        <h3 style="margin-bottom: 20px; color: var(--accent-gold);">⚙️ Painel de Edição</h3>
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label for="card-input-name">Nome do Jogador</label>
+                            <input type="text" id="card-input-name" value="Arami" maxlength="15" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px;">
+                        </div>
+                    </div>
+
+                    <!-- Card Preview -->
+                    <div class="card-preview-container">
+                        <div id="card-preview-element" class="fut-card">
+                            <div id="card-pv-photo" class="fut-card-photo"></div>
+                            <div class="fut-card-name" id="card-pv-name">Arami</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: TRANSMISSION -->
+            <section id="transmission-view" class="spa-section section-padding" style="display: none;">
+                <div class="section-header">
+                    <div class="section-label">Transmissões ao Vivo</div>
+                    <h2 class="section-title">Transmita Seu Evento</h2>
+                </div>
+                <div style="text-align: center; padding: 60px 20px;">
+                    <p style="color: var(--text-secondary); font-size: 1.1rem;">Transmissões ao vivo em breve</p>
+                </div>
+            </section>
+
+            <!-- VIEW 6: CART -->
+            <section id="cart-view" class="spa-section section-padding" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Meu Carrinho</h2>
+                </div>
+                <div class="cart-container" style="max-width: 900px; margin: 0 auto;">
+                    <div id="cart-items-list" style="background: var(--bg-card); border-radius: 12px; padding: 20px;"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 7: PHOTOGRAPHER DASHBOARD -->
+            <section id="photographer-dash-view" class="spa-section section-padding" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">Painel do Fotógrafo</h2>
+                </div>
+                <p style="text-align: center; color: var(--text-secondary);">Dashboard em construção</p>
+            </section>
+
+        </main>
+
+        <!-- MODALS -->
+        <div class="modal-overlay hidden" id="auth-modal">
+            <div class="modal-container auth-modal-container">
+                <button class="modal-close-btn" onclick="closeModal('auth-modal')">&times;</button>
+                <h2 id="auth-modal-title">Cadastro</h2>
+                <form onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group">
+                        <input type="email" id="auth-email" placeholder="E-mail" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="auth-pass" placeholder="Senha" required>
+                    </div>
+                    <button type="submit" class="btn-premium btn-gold" style="width: 100%;">Prosseguir</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- SUCCESS TOAST -->
+        <div class="success-toast" id="success-toast">
+            <span id="success-toast-message">Operação realizada com sucesso!</span>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<div id="simulador-painel" class="side-panel">
+    <div class="panel-header">
+        <h4>Estruturação do Deal</h4>
+        <button onclick="closePanel()">✕</button>
+    </div>
+
+    <div class="panel-body">
+        <div class="input-group">
+            <label>Valor de Entrada (Capital Próprio)</label>
+            <input type="range" min="10" max="50" value="20" oninput="updateValues(this.value)">
+            <span id="valor-display">20%</span>
+        </div>
+
+        <div class="input-group">
+            <label>Prazo de Alavancagem (Anos)</label>
+            <select>
+                <option>5 Anos</option>
+                <option>10 Anos</option>
+                <option>15 Anos</option>
+            </select>
+        </div>
+
+        <div class="result-box">
+            <p>ROI Projetado (Year 5)</p>
+            <h2 id="roi-result">14.2%</h2>
+        </div>
+    </div>
+
+    <button class="cta-primary">Validar Estrutura</button>
+</div>
+
+<style>
+    .side-panel {
+        position: fixed;
+        right: 0;
+        top: 0;
+        height: 100vh;
+        width: 380px;
+        background: #ffffff;
+        border-left: 1px solid #e0e0e0;
+        padding: 32px;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        z-index: 1000;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .result-box {
+        background: #f8f8f8;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .cta-primary {
+        background: #212121;
+        color: #fff;
+        padding: 16px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: auto;
+    }
+
+    /* Efeito Slide-over */
+    .side-panel {
+        transform: translateX(100%);
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .side-panel.open {
+        transform: translateX(0);
+    }
+</style>
+
+<script>
+    function updateValues(val) { document.getElementById('valor-display').innerText = val + '%'; }
+    function closePanel() { document.getElementById('simulador-painel').classList.remove('open'); }
+    // Chamar .classList.add('open') para exibir
+</script>
