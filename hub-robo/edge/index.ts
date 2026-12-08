@@ -1,0 +1,254 @@
+// Robô do WhatsApp do Hub Aramis, sem n8n: webhook da WhatsApp Cloud API → motor.js → Supabase → resposta
+import { createClient } from "npm:@supabase/supabase-js@2";
+// o roteiro (motor.js) fica no GitHub; a função baixa e guarda por 5 minutos
+const MOTOR_URL = "https://raw.githubusercontent.com/aramisdahmer/app/hub-robo/hub-robo/motor.js";
+let motorFn: Function | null = null, motorEm = 0;
+async function carregarMotor(forcar = false) {
+  if (motorFn && !forcar && Date.now() - motorEm < 300000) return motorFn;
+  const r = await fetch(MOTOR_URL, { headers: { "Cache-Control": "no-cache" } });
+  if (!r.ok) { if (motorFn) return motorFn; throw new Error("motor indisponível: " + r.status); }
+  motorFn = new Function(await r.text()); motorEm = Date.now();
+  return motorFn;
+}
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const VERIFY = Deno.env.get("WA_VERIFY_TOKEN") ?? "";
+const TOKEN = Deno.env.get("WA_TOKEN") ?? "";
+const APP_SECRET = Deno.env.get("WA_APP_SECRET") ?? "";
+const GRAPH = "https://graph.facebook.com/v21.0";
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o, null, 2), { status, headers: { "Content-Type": "application/json" } });
+
+async function assinaturaValida(req: Request, corpo: string) {
+  const sig = req.headers.get("x-hub-signature-256") ?? "";
+  if (!APP_SECRET || !sig.startsWith("sha256=")) return false;
+  const chave = await crypto.subtle.importKey("raw", new TextEncoder().encode(APP_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", chave, new TextEncoder().encode(corpo)));
+  const hex = [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hex === sig.slice(7);
+}
+
+// mesma normalização do nó "Ler mensagem" do n8n
+function lerMensagem(body: any) {
+  const valor = body?.entry?.[0]?.changes?.[0]?.value ?? {};
+  const m = (valor.messages ?? [])[0];
+  if (!m) return null;
+  const inter = m.interactive ?? {};
+  const resposta = inter.button_reply ?? inter.list_reply ?? null;
+  const ref = m.referral ?? null;
+  return {
+    telefone: m.from,
+    phoneNumberId: valor.metadata?.phone_number_id ?? null,
+    nomePerfil: valor.contacts?.[0]?.profile?.name ?? null,
+    tipo: m.type,
+    texto: m.text?.body ?? resposta?.title ?? m.button?.text ?? m.image?.caption ?? "",
+    respostaId: resposta?.id ?? m.button?.payload ?? null,
+    midiaId: m.image?.id ?? m.document?.id ?? m.audio?.id ?? null,
+    referral: ref ? { headline: ref.headline ?? null, body: ref.body ?? null, source_id: ref.source_id ?? null, source_url: ref.source_url ?? null, ctwa_clid: ref.ctwa_clid ?? null } : null,
+    mensagemId: m.id,
+    followup: !!body?.__followup,
+  };
+}
+
+const COLUNAS = ["telefone", "nome", "email", "origem", "anuncio", "frente", "objetivo", "etapa", "fila", "ficha", "nota", "classe", "prioridade", "status", "aba", "motivo_encerramento", "pausado_ate", "ultima_msg_cliente", "tipo_imovel", "faixa_valor", "regioes", "horario", "previsao_contato", "busca_urban", "pauta"];
+
+
+const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
+const BR = (d: Date) => new Date(d.getTime() - 3 * 3600000);
+const ymd = (d: Date) => BR(d).toISOString().slice(0, 10);
+const hm = (d: Date) => BR(d).toISOString().slice(11, 16);
+const umaLinha = (t: string, n = 900) => String(t ?? "").replace(/[\n\t]+/g, " · ").replace(/ {4,}/g, " ").slice(0, n);
+
+async function cfg() {
+  const { data } = await sb.from("hub_config").select("chave,valor");
+  const c: Record<string, any> = {};
+  for (const r of data ?? []) c[r.chave] = r.valor;
+  return c;
+}
+async function setCfg(chave: string, valor: unknown) { await sb.from("hub_config").upsert({ chave, valor }, { onConflict: "chave" }); }
+
+async function waEnviar(phoneId: string, corpo: Record<string, unknown>) {
+  const r = await fetch(`${GRAPH}/${phoneId}/messages`, { method: "POST", headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  return { status: r.status, corpo: await r.json().catch(() => null) };
+}
+
+// aviso ao Aramis: WhatsApp (texto completo com a janela aberta, senão o modelo aprovado) + e-mail com a ficha completa
+async function avisar(c: Record<string, any>, texto: string, telCliente: string, leadId: string | null) {
+  const linhas = texto.split("\n");
+  const titulo = linhas[0].replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  const cliente = linhas[1] ?? telCliente;
+  const passo = (texto.match(/▶ PRÓXIMO PASSO: (.*)/) ?? [])[1] ?? (linhas.find((l) => /wa\.me|tel:/.test(l)) ?? "ver a ficha");
+  const res: Record<string, unknown> = {};
+  const phoneId = c.wa_phone_number_id, destino = c.alerta_whatsapp;
+  if (TOKEN && phoneId && destino) {
+    const janela = c.alerta_janela && Date.now() - new Date(c.alerta_janela).getTime() < 23 * 3600000;
+    if (janela) {
+      const partes = texto.match(/[\s\S]{1,3900}/g) ?? [texto];
+      res.whatsapp = [];
+      for (const p of partes) (res.whatsapp as unknown[]).push(await waEnviar(phoneId, { messaging_product: "whatsapp", to: destino, type: "text", text: { body: p, preview_url: false } }));
+    } else {
+      res.whatsapp = await waEnviar(phoneId, { messaging_product: "whatsapp", to: destino, type: "template", template: { name: c.alerta_template || "aviso_lead", language: { code: "pt_BR" }, components: [{ type: "body", parameters: [umaLinha(titulo, 200), umaLinha(cliente, 200), umaLinha(passo, 600)].map((t) => ({ type: "text", text: t || "-" })) }] } });
+    }
+  } else res.whatsapp = "aguardando número do robô";
+  if (RESEND && c.alerta_email) {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Hub Aramis <onboarding@resend.dev>", to: [c.alerta_email], subject: titulo + " · " + cliente, text: texto }) });
+    res.email = { status: r.status };
+  } else res.email = "aguardando e-mail e chave";
+  await sb.from("hub_eventos").insert({ lead_id: leadId, telefone: telCliente, direcao: "sistema", tipo: "aviso", conteudo: { texto, resultado: res } });
+  return res;
+}
+
+// ---------- CRM: o robô grava na caixa de entrada; o CRM puxa sozinho ----------
+const AREA_FRENTE: Record<string, string> = { imoveis: "urban", f_construtora: "urban", f_moveis: "urban", f_credito_analise: "urban", f_consorcio: "urban", f_fgts: "urban",
+  f_patrimonio: "safra", f_fundos: "safra", f_exterior: "safra", f_protecao: "safra", f_saude: "safra", f_empresas: "safra", f_clareza: "safra",
+  f_castro: "castro", f_ia: "verticia", f_educacao: "cursos", f_filhos: "cursos" };
+const SERV_FRENTE: Record<string, string> = { f_moveis: "moveis_planejados", f_patrimonio: "inv_safra", f_exterior: "inv_exterior", f_fundos: "fundo_exclusivo", f_protecao: "seguro_vida", f_saude: "saude_emp", f_ia: "ia_empresa", f_empresas: "mna" };
+const SERV_OBJ: Record<string, string[]> = { comprar: ["imovel_compra"], vender_comprar: ["imovel_venda", "imovel_compra"], vender: ["imovel_venda"], alugar_prop: ["imovel_locacao"], alugar_morar: ["imovel_locacao"], patrimonio: ["inv_safra"] };
+
+function atvDeToque(t: any) {
+  const d = new Date(t.agendado_para);
+  return { tipo: t.canal === "ligacao" ? "Ligação" : "WhatsApp", data: ymd(d), hora: hm(d), passo: "ROBO", roboId: t.id ?? t.toque_id,
+    detalhes: t.canal === "ligacao" ? `Robô · fase ${t.fase} · você liga para o cliente` : `Robô · fase ${t.fase} · mensagem ${t.tentativa} de 3 (o robô envia sozinho; com a janela fechada, chega o link de 1 clique)`, texto: t.texto ?? "" };
+}
+
+async function paraCRM(c: Record<string, any>, item: Record<string, unknown>) {
+  const user = c.crm_user_id; if (!user) return "sem crm_user_id";
+  const { error } = await sb.from("crm_entrada").insert({ user_id: user, item });
+  return error ? error.message : "ok";
+}
+
+function itemLead(codigo: string, L: any, alerta: string, toques: any[], agenda: any[]) {
+  const f = L.ficha ?? {};
+  const frente = f._frente_anuncio && f._frente_anuncio !== "imoveis" ? f._frente_anuncio : L.frente;
+  const assuntoImovel = ["Comprar", "Vender ou alugar"].includes(f.k_assunto);
+  const area = ["comprar", "vender_comprar", "vender", "alugar_prop", "alugar_morar"].includes(L.objetivo) || assuntoImovel ? "urban" : AREA_FRENTE[frente] ?? (L.objetivo === "castro" ? "castro" : "safra");
+  const servicos = new Set<string>(SERV_OBJ[L.objetivo] ?? []);
+  for (const k of [frente, ...(f.frentes_extra ?? [])]) if (SERV_FRENTE[k]) servicos.add(SERV_FRENTE[k]);
+  if (f.k_assunto === "Comprar") servicos.add("imovel_compra");
+  if (f.k_assunto === "Vender ou alugar") servicos.add("imovel_venda");
+  const temAgenda = agenda.some((a) => !/^RETORNO/.test(a.titulo));
+  const atividades = agenda.map((a) => { const d = new Date(a.inicio); return { tipo: "Reunião", data: ymd(d), hora: hm(d), passo: "ROBO_AG", detalhes: a.titulo + "\n\n" + (a.descricao ?? "") }; })
+    .concat(toques.map(atvDeToque));
+  const interesse = [L.tipo_imovel, L.faixa_valor, L.regioes].filter(Boolean).join(" · ") || (alerta.match(/Frente: (.*)/) ?? [])[1] || (f.k_assunto ? "Quer falar sobre: " + f.k_assunto : "") || "Ver ficha do robô";
+  return { tipo: "crm-lead", id: "robo-" + codigo + "-" + Date.now(), area, nome: L.nome || "Sem nome", telefone: "+" + L.telefone, email: L.email || "",
+    tipoUrban: ["vender", "alugar_prop"].includes(L.objetivo) || f.k_assunto === "Vender ou alugar" ? "Proprietário" : "Comprador",
+    origem: "Robô WhatsApp · " + (L.origem === "anuncio" ? "anúncio" + (L.anuncio?.headline ? " " + L.anuncio.headline : "") : L.origem === "followup" ? "follow-up" : L.origem || "direto") + " · " + codigo,
+    interesse, obs: L.pauta || "", etapa: L.status === "humano" ? "conversa" : temAgenda ? "reuniao" : "cadencia", cadencia: "ativa",
+    servicos: [...servicos], atividades, nota: alerta };
+}
+
+Deno.serve(async (req: Request) => {
+  const url = new URL(req.url);
+  // verificação do webhook pela Meta
+  if (req.method === "GET") {
+    if (url.searchParams.get("hub.mode") === "subscribe" && VERIFY && url.searchParams.get("hub.verify_token") === VERIFY) return new Response(url.searchParams.get("hub.challenge") ?? "");
+    return new Response("forbidden", { status: 403 });
+  }
+  const corpo = await req.text();
+  if (url.searchParams.get("acao") === "cadencia") {
+    const c0 = await cfg();
+    if (!c0.robo_teste_chave || url.searchParams.get("chave") !== c0.robo_teste_chave) return json({ erro: "não autorizado" }, 401);
+    return json(await rodarCadencia(c0));
+  }
+  const teste = url.searchParams.get("teste") === "1";
+  if (teste) {
+    const { data } = await sb.from("hub_config").select("valor").eq("chave", "robo_teste_chave").maybeSingle();
+    if (!data || url.searchParams.get("chave") !== data.valor) return json({ erro: "chave de teste inválida" }, 401);
+  } else if (!(await assinaturaValida(req, corpo))) {
+    return json({ erro: "assinatura inválida" }, 401);
+  }
+
+  const c = await cfg();
+
+  const msg = lerMensagem(JSON.parse(corpo || "{}"));
+  if (!msg) return json({ ok: true, aviso: "sem mensagem (status de entrega)" });
+  if (msg.phoneNumberId && msg.phoneNumberId !== c.wa_phone_number_id) { await setCfg("wa_phone_number_id", msg.phoneNumberId); c.wa_phone_number_id = msg.phoneNumberId; }
+  // mensagem do próprio Aramis para o número do robô: abre 24 h de avisos completos por texto
+  if (c.alerta_whatsapp && msg.telefone === c.alerta_whatsapp) {
+    await setCfg("alerta_janela", new Date().toISOString()); c.alerta_janela = new Date().toISOString();
+    if (/^\s*avisos?\s*$/i.test(msg.texto)) {
+      if (TOKEN && msg.phoneNumberId) await waEnviar(msg.phoneNumberId, { messaging_product: "whatsapp", to: msg.telefone, type: "text", text: { body: "Avisos completos liberados por 24 h. Mande AVISOS de novo amanhã para manter." } });
+      return json({ ok: true, aviso: "janela de avisos aberta" });
+    }
+  }
+
+  const { data: linhas } = await sb.from("hub_leads").select("*").eq("telefone", msg.telefone);
+  const { data: ocup } = await sb.from("hub_agenda_ocupada").select("inicio,fim").gte("fim", new Date().toISOString());
+  const agenda = (ocup ?? []).map((o: any) => ({ summary: "Ocupado", start: { dateTime: o.inicio }, end: { dateTime: o.fim } }));
+
+  // o motor é síncrono: lê e grava estes globais sem nenhuma espera no meio
+  const g = globalThis as any;
+  const rodarMotor = await carregarMotor(url.searchParams.get("recarregar") === "1");
+  g.__MSG = msg; g.__LEAD = linhas ?? []; g.__AGENDA = agenda;
+  rodarMotor();
+  const out = g.__OUT;
+
+  const registro: Record<string, unknown> = {};
+  for (const c of COLUNAS) if (out.lead[c] !== undefined) registro[c] = out.lead[c];
+  const { data: salvo, error: erroLead } = await sb.from("hub_leads").upsert(registro, { onConflict: "telefone" }).select("id,codigo").single();
+  if (erroLead) return json({ erro: "falha ao gravar o lead", detalhe: erroLead.message }, 500);
+
+  await sb.from("hub_eventos").insert(out.eventos.map((e: any) => ({ lead_id: salvo.id, telefone: msg.telefone, direcao: e.direcao, tipo: e.tipo, conteudo: e.conteudo })));
+  if (out.alerta) await sb.from("hub_eventos").insert({ lead_id: salvo.id, telefone: msg.telefone, direcao: "sistema", tipo: "alerta", conteudo: { texto: out.alerta } });
+  if ((out.interesses ?? []).length) await sb.from("hub_interesses").insert(out.interesses.map((i: any) => ({ telefone: i.telefone, nome_cliente: i.nome_cliente, frente: i.frente, frente_nome: i.frente_nome, responsavel: i.responsavel, origem: i.origem, principal: i.principal, resumo: i.resumo, atualizado_em: i.atualizado_em })));
+
+  // cadência de follow-up (regra no banco: 3 WhatsApp + ligação; 15 dias, 15 dias, mensal x3, trimestral)
+  let toques: any[] = [];
+  const crm: unknown[] = [];
+  if (out.acao === "iniciar_cadencia") toques = (await sb.rpc("hub_iniciar_cadencia", { p_telefone: msg.telefone })).data ?? [];
+  else if (["pausar_cadencia", "encerrar", "pausar_6m"].includes(out.acao)) {
+    await sb.rpc("hub_mudar_cadencia", { p_telefone: msg.telefone, p_acao: out.acao === "pausar_6m" ? "pausar_6m" : out.acao });
+    crm.push(await paraCRM(c, { tipo: "crm-atv", id: "robo-cancela-" + salvo.codigo + "-" + Date.now(), telefone: "+" + msg.telefone, cancelarRobo: true, motivo: out.acao === "pausar_cadencia" ? "Cliente respondeu: cadência do robô pausada" : out.acao === "encerrar" ? "Cliente pediu para encerrar" : "Cliente pediu pausa de 6 meses" }));
+    if (out.acao === "pausar_6m") {
+      const { data: novos } = await sb.from("hub_toques").select("*").eq("lead_id", salvo.id).eq("status", "pendente");
+      if ((novos ?? []).length) crm.push(await paraCRM(c, { tipo: "crm-atvs", id: "robo-atvs-" + salvo.codigo + "-" + Date.now(), telefone: "+" + msg.telefone, atividades: novos!.map(atvDeToque) }));
+    }
+  }
+  let aviso: unknown = null;
+  if (out.alerta) {
+    crm.push(await paraCRM(c, itemLead(salvo.codigo, { ...out.lead, telefone: msg.telefone }, out.alerta, toques, out.agenda ?? [])));
+    aviso = await avisar(c, out.alerta, msg.telefone, salvo.id);
+  }
+
+  const enviados: unknown[] = [];
+  if (!teste && TOKEN) {
+    for (const m of out.enviar) {
+      const r = await fetch(`${GRAPH}/${msg.phoneNumberId}/messages`, { method: "POST", headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify(m) });
+      enviados.push({ status: r.status, corpo: await r.json().catch(() => null) });
+    }
+  }
+  return json(teste ? { codigo: salvo.codigo, etapa: out.lead.etapa, status: out.lead.status, enviar: out.enviar, alerta: out.alerta, agenda: out.agenda, acao: out.acao, toques: toques.length, crm, aviso } : { ok: true, enviados: enviados.length });
+});
+
+// roda a cada 15 min (seg a sex, 9h às 19h): manda os follow-ups vencidos
+async function rodarCadencia(c: Record<string, any>) {
+  const { data: vencidos, error } = await sb.rpc("hub_toques_vencidos");
+  if (error) return { erro: error.message };
+  const rel: unknown[] = [];
+  for (const t of vencidos ?? []) {
+    const cab = (t.codigo || "") + " · " + (t.nome || "Cliente sem nome") + " · +" + t.telefone + "\nFase " + t.fase + " · tentativa " + t.tentativa;
+    let status = "fila", feito = false;
+    if (t.canal === "whatsapp" && TOKEN && c.wa_phone_number_id && (t.janela_aberta || c.followup_template)) {
+      const corpo = t.janela_aberta
+        ? { messaging_product: "whatsapp", to: t.telefone, type: "text", text: { body: t.texto, preview_url: false } }
+        : { messaging_product: "whatsapp", to: t.telefone, type: "template", template: { name: c.followup_template, language: { code: "pt_BR" }, components: [{ type: "body", parameters: [{ type: "text", text: String(t.nome || "").split(" ")[0] || "tudo bem" }] }] } };
+      const r = await waEnviar(c.wa_phone_number_id, corpo);
+      if (r.status < 300) { status = "enviado"; feito = true; }
+      await sb.from("hub_eventos").insert({ lead_id: t.lead_id, telefone: t.telefone, direcao: "saida", tipo: "followup", conteudo: { toque: t.toque_id, resposta: r } });
+    }
+    if (!feito) {
+      const texto = t.canal === "ligacao"
+        ? "📞 LIGAR AGORA (follow-up)\n" + cab + "\n\n▶ PRÓXIMO PASSO: ligar para +" + t.telefone + "\nLigar: tel:+" + t.telefone + "\nSe não atender, WhatsApp: https://wa.me/" + t.telefone
+        : "💬 FOLLOW-UP PARA ENVIAR (1 clique)\n" + cab + "\n\n▶ PRÓXIMO PASSO: tocar no link e enviar pelo WhatsApp\nhttps://wa.me/" + t.telefone + "?text=" + encodeURIComponent(t.texto || "") + (t.email ? "\n\nE-mail do cliente: " + t.email : "");
+      await avisar(c, texto, t.telefone, t.lead_id);
+    }
+    const { data: prox } = await sb.rpc("hub_concluir_toque", { p_toque: t.toque_id, p_status: status });
+    if (feito) await paraCRM(c, { tipo: "crm-atv", id: "robo-feito-" + t.toque_id, telefone: "+" + t.telefone, roboId: t.toque_id, status: "feita", resultado: "Enviado pelo robô" });
+    if (t.canal === "ligacao") {
+      const { data: novos } = await sb.from("hub_toques").select("*").eq("lead_id", t.lead_id).eq("status", "pendente");
+      if ((novos ?? []).length) await paraCRM(c, { tipo: "crm-atvs", id: "robo-atvs-" + t.toque_id, telefone: "+" + t.telefone, atividades: novos!.map(atvDeToque) });
+    }
+    rel.push({ toque: t.toque_id, canal: t.canal, status, proxima: prox });
+  }
+  return { processados: rel.length, toques: rel };
+}
