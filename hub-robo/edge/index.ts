@@ -137,8 +137,57 @@ function itemLead(codigo: string, L: any, alerta: string, toques: any[], agenda:
     servicos: [...servicos], atividades, nota: alerta };
 }
 
+// ---------- Agenda Google (sem n8n) ----------
+const G_ID = Deno.env.get("GOOGLE_CLIENT_ID") ?? "";
+const G_SECRET = Deno.env.get("GOOGLE_CLIENT_SECRET") ?? "";
+const G_REDIRECT = "https://qrphvtgnjmzyvwezbypx.supabase.co/functions/v1/whatsapp-robo";
+const pagina = (t: string, status = 200) => new Response("Hub Aramis\n\n" + t, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+
+async function googleToken(c: Record<string, any>) {
+  if (!c.google_refresh_token || !G_ID) return null;
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ refresh_token: c.google_refresh_token, client_id: G_ID, client_secret: G_SECRET, grant_type: "refresh_token" }) });
+  const t = await r.json(); return t.access_token ?? null;
+}
+
+// horários ocupados dos próximos 21 dias (todas as agendas marcadas como "ocupado") → hub_agenda_ocupada
+async function sincronizarAgenda(c: Record<string, any>) {
+  const tk = await googleToken(c); if (!tk) return { erro: "agenda Google não conectada" };
+  const ini = new Date(), fim = new Date(Date.now() + 21 * 86400000);
+  const r = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", { method: "POST", headers: { Authorization: `Bearer ${tk}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ timeMin: ini.toISOString(), timeMax: fim.toISOString(), timeZone: "America/Sao_Paulo", items: [{ id: "primary" }] }) });
+  const j = await r.json(); if (!r.ok) return { erro: j.error?.message ?? String(r.status) };
+  const ocup = (j.calendars?.primary?.busy ?? []).map((b: any) => ({ inicio: b.start, fim: b.end, fonte: "google" }));
+  await sb.from("hub_agenda_ocupada").delete().eq("fonte", "google");
+  if (ocup.length) await sb.from("hub_agenda_ocupada").insert(ocup);
+  return { ocupados: ocup.length };
+}
+
 Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
+  // agenda Google: login, retorno do Google e sincronização dos horários ocupados
+  const acaoG = url.searchParams.get("acao");
+  if (acaoG === "google_login" || acaoG === "agenda_sync") {
+    const c0 = await cfg();
+    if (!c0.robo_teste_chave || url.searchParams.get("chave") !== c0.robo_teste_chave) return json({ erro: "não autorizado" }, 401);
+    if (acaoG === "agenda_sync") return json(await sincronizarAgenda(c0));
+    if (!G_ID) return new Response("Falta o segredo GOOGLE_CLIENT_ID no Supabase.", { status: 500 });
+    const estado = crypto.randomUUID(); await setCfg("google_state", estado);
+    const q = new URLSearchParams({ client_id: G_ID, redirect_uri: G_REDIRECT, response_type: "code", access_type: "offline", prompt: "consent", state: estado,
+      scope: "https://www.googleapis.com/auth/calendar.freebusy https://www.googleapis.com/auth/calendar.events" });
+    return Response.redirect("https://accounts.google.com/o/oauth2/v2/auth?" + q.toString(), 302);
+  }
+  if (req.method === "GET" && url.searchParams.get("code") && url.searchParams.get("state")) {
+    const c0 = await cfg();
+    if (url.searchParams.get("state") !== c0.google_state) return pagina("Link expirado. Abra o link de conexão de novo.", 400);
+    const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ code: url.searchParams.get("code")!, client_id: G_ID, client_secret: G_SECRET, redirect_uri: G_REDIRECT, grant_type: "authorization_code" }) });
+    const t = await r.json();
+    if (!t.refresh_token) return pagina("O Google não devolveu a autorização (" + (t.error_description || t.error || r.status) + "). Tente de novo.", 400);
+    await setCfg("google_refresh_token", t.refresh_token); await setCfg("google_state", "");
+    const s = await sincronizarAgenda(await cfg());
+    return pagina("Agenda Google conectada ao robô. " + (s.erro ? "Erro na primeira leitura: " + s.erro : s.ocupados + " horários ocupados lidos para os próximos 21 dias.") + " Pode fechar esta página.");
+  }
   // verificação do webhook pela Meta
   if (req.method === "GET") {
     if (url.searchParams.get("hub.mode") === "subscribe" && VERIFY && url.searchParams.get("hub.verify_token") === VERIFY) return new Response(url.searchParams.get("hub.challenge") ?? "");
