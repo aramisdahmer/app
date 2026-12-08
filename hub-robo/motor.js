@@ -1155,11 +1155,33 @@ function pauta() {
   return '📋 *Pauta da sua reunião com o Aramis*\n\n' + p.join('\n\n');
 }
 
+// o que o Aramis precisa para ir à visita, à reunião ou assumir a conversa
+function proximoPasso() {
+  const f = lead.ficha, ag = f.ag || {};
+  const marc = ['visita', 'fotos', 'clareza', 'reuniao'].filter(c => (ag[c] || []).length).map(c => CTX[c]() + ': ' + ag[c].map(o => rotuloDia(o.dia) + ' às ' + o.hora).join(' ou '));
+  if (lead.status === 'humano') return 'Assumir a conversa no WhatsApp: o robô parou de responder este cliente' + (marc.length ? ' · ' + marc.join(' · ') : '');
+  if ((ag.visita || []).length) return marc.join(' · ') + ' · confirmar o horário com o proprietário e com o cliente';
+  if (marc.length) return marc.join(' · ') + ' · confirmar com o cliente por WhatsApp e ligação';
+  if (f.lig_faixa) return (f.k_canal === 'whatsapp' ? 'Chamar no WhatsApp' : 'Ligar') + ' ' + rotulo('lig_faixa', f.lig_faixa).toLowerCase();
+  if (lead.classe === 'A') return 'Ligar em até 5 minutos';
+  return f.previsao_texto ? 'Retorno prometido: ' + f.previsao_texto : 'Ligar hoje e marcar a reunião';
+}
+function comoAssumir() {
+  const l = ['▶ PRÓXIMO PASSO: ' + proximoPasso()];
+  const pc = perfilComportamental();
+  if (pc) l.push('🧠 Perfil: ' + pc.perfil + (pc.secundario ? ' (com traços de ' + pc.secundario + ')' : '') + ' · como conduzir: ' + pc.como_conduzir);
+  const pi = perfilInvestidor(); if (pi) l.push('📊 Perfil de investidor (preliminar): ' + pi.perfil);
+  if (lead.frente && RESPONSAVEL[lead.frente]) l.push('👥 Apoio do time: ' + RESPONSAVEL[lead.frente]);
+  if (msg.texto) l.push('💬 Última mensagem do cliente: "' + String(msg.texto).slice(0, 200) + '"');
+  return l.join('\n');
+}
+
 function montarAlerta(titulo) {
   pontuar();
   return '🔔 ' + titulo + '\n' + (lead.nome || 'Sem nome') + ' · ' + lead.telefone + ' · ' + (lead.codigo || 'novo') +
     '\nNota ' + lead.nota + ' (' + lead.classe + ') · ' + lead.prioridade +
     (lead.ficha.previsao_texto ? '\nPrometido ao cliente: retorno ' + lead.ficha.previsao_texto : '') + '\n\n' + rotuloFicha() +
+    '\n\n' + comoAssumir() +
     '\n\nLigar: tel:+' + lead.telefone + '\nWhatsApp: https://wa.me/' + lead.telefone +
     (buscaUrban() ? '\n\n— copie e mande no grupo da Urban —\n' + buscaUrban() : '');
 }
