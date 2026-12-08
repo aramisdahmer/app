@@ -150,6 +150,11 @@ Deno.serve(async (req: Request) => {
     if (!c0.robo_teste_chave || url.searchParams.get("chave") !== c0.robo_teste_chave) return json({ erro: "não autorizado" }, 401);
     return json(await rodarCadencia(c0));
   }
+  if (url.searchParams.get("acao") === "agenda") {
+    const c0 = await cfg();
+    if (!c0.robo_teste_chave || url.searchParams.get("chave") !== c0.robo_teste_chave) return json({ erro: "não autorizado" }, 401);
+    return json(await agendaDoDia(c0));
+  }
   const teste = url.searchParams.get("teste") === "1";
   if (teste) {
     const { data } = await sb.from("hub_config").select("valor").eq("chave", "robo_teste_chave").maybeSingle();
@@ -251,4 +256,22 @@ async function rodarCadencia(c: Record<string, any>) {
     rel.push({ toque: t.toque_id, canal: t.canal, status, proxima: prox });
   }
   return { processados: rel.length, toques: rel };
+}
+
+// todo dia às 7h: a agenda do CRM (todas as áreas) no e-mail dos avisos
+async function agendaDoDia(c: Record<string, any>) {
+  const { data } = await sb.from("crm_estado").select("dados").eq("user_id", c.crm_user_id).maybeSingle();
+  const D: any = data?.dados ?? {}; const hoje = ymd(new Date());
+  const cli = new Map((D.clientes ?? []).map((x: any) => [x.id, x]));
+  const AREA: Record<string, string> = { safra: "Safra", strivo: "Strivo", urban: "Urban", castro: "Castro", verticia: "VerticIA", pgr: "PGR", cursos: "Cursos" };
+  const L = (D.atividades ?? []).filter((a: any) => a.data === hoje && a.status === "pendente" && a.tipo !== "Anotação").sort((a: any, b: any) => String(a.hora).localeCompare(String(b.hora)));
+  const esc = (t: unknown) => String(t ?? "").replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]!));
+  const linhas = L.map((a: any, i: number) => { const k: any = cli.get(a.clienteId) ?? {}; const tel = String(k.telefone ?? "").replace(/\D/g, "");
+    return `<tr style="background:${i % 2 ? "#f4f1e6" : "#fff"}"><td>${esc(a.hora)}</td><td>${esc(a.tipo)}</td><td><b>${esc(k.nome)}</b> <small>(${AREA[k.area] ?? esc(k.area)})</small>${k.interesse ? "<br><small>" + esc(k.interesse) + "</small>" : ""}</td><td>${esc(a.detalhes).replace(/\n/g, "<br>")}</td><td>${tel.length >= 12 ? `<a href="https://wa.me/${tel}">+${tel}</a>` : esc(k.telefone || "sem telefone")}</td></tr>`; }).join("");
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0b1f3a"><h2 style="margin:0 0 4px">Agenda de hoje · ${hoje.split("-").reverse().join("/")}</h2><p style="color:#555">${L.length} atividades pendentes no CRM</p>` +
+    (L.length ? `<table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="background:#0b1f3a;color:#c9a227"><th align="left">Hora</th><th align="left">Tipo</th><th align="left">Cliente</th><th align="left">O que fazer</th><th align="left">Contato</th></tr>${linhas}</table>` : "<p>Nenhuma atividade marcada para hoje.</p>") + "</div>";
+  if (!RESEND || !c.alerta_email) return { atividades: L.length, email: "aguardando e-mail e chave" };
+  const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: "Hub Aramis <onboarding@resend.dev>", to: [c.alerta_email], subject: `Agenda de hoje · ${hoje.split("-").reverse().join("/")} · ${L.length} atividades`, html }) });
+  return { atividades: L.length, email: r.status };
 }
