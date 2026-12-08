@@ -72,7 +72,8 @@ async function waEnviar(phoneId: string, corpo: Record<string, unknown>) {
 }
 
 // aviso ao Aramis: WhatsApp (texto completo com a janela aberta, senão o modelo aprovado) + e-mail com a ficha completa
-async function avisar(c: Record<string, any>, texto: string, telCliente: string, leadId: string | null) {
+// e-mail serpaimoveis2030 só para imóveis (área urban); as outras áreas ficam no CRM e no WhatsApp até ter e-mail próprio
+async function avisar(c: Record<string, any>, texto: string, telCliente: string, leadId: string | null, area = "urban") {
   const linhas = texto.split("\n");
   const titulo = linhas[0].replace(/^[^\p{L}\p{N}]+/u, "").trim();
   const cliente = linhas[1] ?? telCliente;
@@ -89,7 +90,8 @@ async function avisar(c: Record<string, any>, texto: string, telCliente: string,
       res.whatsapp = await waEnviar(phoneId, { messaging_product: "whatsapp", to: destino, type: "template", template: { name: c.alerta_template || "aviso_lead", language: { code: "pt_BR" }, components: [{ type: "body", parameters: [umaLinha(titulo, 200), umaLinha(cliente, 200), umaLinha(passo, 600)].map((t) => ({ type: "text", text: t || "-" })) }] } });
     }
   } else res.whatsapp = "aguardando número do robô";
-  if (RESEND && c.alerta_email) {
+  if (area !== "urban") res.email = "não enviado: área " + area + " (e-mail só para imóveis)";
+  else if (RESEND && c.alerta_email) {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: "Hub Aramis <onboarding@resend.dev>", to: [c.alerta_email], subject: titulo + " · " + cliente, text: texto }) });
     res.email = { status: r.status };
@@ -117,11 +119,17 @@ async function paraCRM(c: Record<string, any>, item: Record<string, unknown>) {
   return error ? error.message : "ok";
 }
 
+function areaDoLead(L: any) {
+  const f = L?.ficha ?? {};
+  const frente = f._frente_anuncio && f._frente_anuncio !== "imoveis" ? f._frente_anuncio : L?.frente;
+  const assuntoImovel = ["Comprar", "Vender ou alugar"].includes(f.k_assunto);
+  return ["comprar", "vender_comprar", "vender", "alugar_prop", "alugar_morar"].includes(L?.objetivo) || assuntoImovel ? "urban" : AREA_FRENTE[frente] ?? (L?.objetivo === "castro" ? "castro" : "safra");
+}
+
 function itemLead(codigo: string, L: any, alerta: string, toques: any[], agenda: any[]) {
   const f = L.ficha ?? {};
   const frente = f._frente_anuncio && f._frente_anuncio !== "imoveis" ? f._frente_anuncio : L.frente;
-  const assuntoImovel = ["Comprar", "Vender ou alugar"].includes(f.k_assunto);
-  const area = ["comprar", "vender_comprar", "vender", "alugar_prop", "alugar_morar"].includes(L.objetivo) || assuntoImovel ? "urban" : AREA_FRENTE[frente] ?? (L.objetivo === "castro" ? "castro" : "safra");
+  const area = areaDoLead(L);
   const servicos = new Set<string>(SERV_OBJ[L.objetivo] ?? []);
   for (const k of [frente, ...(f.frentes_extra ?? [])]) if (SERV_FRENTE[k]) servicos.add(SERV_FRENTE[k]);
   if (f.k_assunto === "Comprar") servicos.add("imovel_compra");
@@ -261,7 +269,7 @@ Deno.serve(async (req: Request) => {
   let aviso: unknown = null;
   if (out.alerta) {
     crm.push(await paraCRM(c, itemLead(salvo.codigo, { ...out.lead, telefone: msg.telefone }, out.alerta, toques, out.agenda ?? [])));
-    aviso = await avisar(c, out.alerta, msg.telefone, salvo.id);
+    aviso = await avisar(c, out.alerta, msg.telefone, salvo.id, areaDoLead(out.lead));
   }
 
   const enviados: unknown[] = [];
@@ -294,7 +302,8 @@ async function rodarCadencia(c: Record<string, any>) {
       const texto = t.canal === "ligacao"
         ? "📞 LIGAR AGORA (follow-up)\n" + cab + "\n\n▶ PRÓXIMO PASSO: ligar para +" + t.telefone + "\nLigar: tel:+" + t.telefone + "\nSe não atender, WhatsApp: https://wa.me/" + t.telefone
         : "💬 FOLLOW-UP PARA ENVIAR (1 clique)\n" + cab + "\n\n▶ PRÓXIMO PASSO: tocar no link e enviar pelo WhatsApp\nhttps://wa.me/" + t.telefone + "?text=" + encodeURIComponent(t.texto || "") + (t.email ? "\n\nE-mail do cliente: " + t.email : "");
-      await avisar(c, texto, t.telefone, t.lead_id);
+      const { data: ld } = await sb.from("hub_leads").select("frente,objetivo,ficha").eq("id", t.lead_id).maybeSingle();
+      await avisar(c, texto, t.telefone, t.lead_id, areaDoLead(ld));
     }
     const { data: prox } = await sb.rpc("hub_concluir_toque", { p_toque: t.toque_id, p_status: status });
     if (feito) await paraCRM(c, { tipo: "crm-atv", id: "robo-feito-" + t.toque_id, telefone: "+" + t.telefone, roboId: t.toque_id, status: "feita", resultado: "Enviado pelo robô" });
@@ -307,17 +316,17 @@ async function rodarCadencia(c: Record<string, any>) {
   return { processados: rel.length, toques: rel };
 }
 
-// todo dia às 7h: a agenda do CRM (todas as áreas) no e-mail dos avisos
+// todo dia às 7h: a agenda de imóveis (área urban) do CRM no e-mail serpaimoveis2030
 async function agendaDoDia(c: Record<string, any>) {
   const { data } = await sb.from("crm_estado").select("dados").eq("user_id", c.crm_user_id).maybeSingle();
   const D: any = data?.dados ?? {}; const hoje = ymd(new Date());
   const cli = new Map((D.clientes ?? []).map((x: any) => [x.id, x]));
   const AREA: Record<string, string> = { safra: "Safra", strivo: "Strivo", urban: "Urban", castro: "Castro", verticia: "VerticIA", pgr: "PGR", cursos: "Cursos" };
-  const L = (D.atividades ?? []).filter((a: any) => a.data === hoje && a.status === "pendente" && a.tipo !== "Anotação").sort((a: any, b: any) => String(a.hora).localeCompare(String(b.hora)));
+  const L = (D.atividades ?? []).filter((a: any) => a.data === hoje && a.status === "pendente" && a.tipo !== "Anotação" && ((cli.get(a.clienteId) as any)?.area ?? "safra") === "urban").sort((a: any, b: any) => String(a.hora).localeCompare(String(b.hora)));
   const esc = (t: unknown) => String(t ?? "").replace(/[&<>]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]!));
   const linhas = L.map((a: any, i: number) => { const k: any = cli.get(a.clienteId) ?? {}; const tel = String(k.telefone ?? "").replace(/\D/g, "");
     return `<tr style="background:${i % 2 ? "#f4f1e6" : "#fff"}"><td>${esc(a.hora)}</td><td>${esc(a.tipo)}</td><td><b>${esc(k.nome)}</b> <small>(${AREA[k.area] ?? esc(k.area)})</small>${k.interesse ? "<br><small>" + esc(k.interesse) + "</small>" : ""}</td><td>${esc(a.detalhes).replace(/\n/g, "<br>")}</td><td>${tel.length >= 12 ? `<a href="https://wa.me/${tel}">+${tel}</a>` : esc(k.telefone || "sem telefone")}</td></tr>`; }).join("");
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0b1f3a"><h2 style="margin:0 0 4px">Agenda de hoje · ${hoje.split("-").reverse().join("/")}</h2><p style="color:#555">${L.length} atividades pendentes no CRM</p>` +
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0b1f3a"><h2 style="margin:0 0 4px">Agenda de hoje · ${hoje.split("-").reverse().join("/")}</h2><p style="color:#555">${L.length} atividades de imóveis pendentes no CRM</p>` +
     (L.length ? `<table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="background:#0b1f3a;color:#c9a227"><th align="left">Hora</th><th align="left">Tipo</th><th align="left">Cliente</th><th align="left">O que fazer</th><th align="left">Contato</th></tr>${linhas}</table>` : "<p>Nenhuma atividade marcada para hoje.</p>") + "</div>";
   if (!RESEND || !c.alerta_email) return { atividades: L.length, email: "aguardando e-mail e chave" };
   const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
