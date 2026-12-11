@@ -470,7 +470,7 @@ const Q = {
   bairro_txt: { e: 2, t: 't', p: () => 'Escreva o bairro' + (lead.ficha.local && CONFIG.bairros[lead.ficha.local] ? ' de ' + lead.ficha.local : '') + ' que você quer. Se forem vários, separe por vírgula.' },
   bairros: { e: 2, t: 't', p: () => { const l = CONFIG.bairros[lead.ficha.local] || []; return l.length ? 'Quais bairros de ' + lead.ficha.local + ' você prefere? Pode escolher todos de uma vez: responda com os números, separados por vírgula. Por exemplo: 2, 5, 9\n\nSe o bairro não estiver na lista, escreva o nome.\n\n' + listaNumerada(l) : 'Quais bairros de ' + (lead.ficha.local_outro || lead.ficha.local) + ' você prefere? Escreva todos de uma vez, separados por vírgula.'; }, b: [['tanto_faz', 'Tanto faz']] },
   bairros_mais: { e: 2, t: 'b', p: () => 'Anotado: ' + lead.ficha._bairros.join(', ') + '. Quer incluir outra região?', o: [['sim', 'Incluir outra'], ['nao', 'É só isso']] },
-  tipo: { e: 2, t: 'l', p: 'Qual tipo de imóvel?', r: 'Escolher', o: [['Apartamento', 'Apartamento'], ['Casa', 'Casa'], ['Casa em condomínio', 'Casa em condomínio'], ['Cobertura', 'Cobertura'], ['Casa ou apartamento', 'Tanto faz: casa ou apto'], ['Sala comercial', 'Sala comercial'], ['Terreno', 'Terreno']] },
+  tipo: { e: 2, t: 't', p: () => 'Qual tipo de imóvel? Pode escolher vários de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 3\n\n' + listaNumerada(TIPOS_IMOVEL), b: [['tanto_faz', 'Tanto faz']] },
   dorms: { e: 2, t: 'b', p: 'Quantos dormitórios?', o: [['1', '1 dormitório'], ['2', '2 dormitórios'], ['3+', '3 ou mais']] },
   vagas: { e: 2, t: 'b', p: 'Quantas vagas de garagem?', o: [['0', 'Sem vaga'], ['1', '1 vaga'], ['2+', '2 ou mais']] },
   extras: { e: 2, t: 't', p: () => 'O que o imóvel precisa ter? Pode escolher vários de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 3, 5\n\n' + EXTRAS.map((x, i) => (i + 1) + '. ' + x).join('\n'), b: [['nada', 'Nada específico']] },
@@ -753,7 +753,12 @@ function rotulo(id, valor) { const op = opcoesDe(id).find(o => o[0] === valor); 
 function escolhaMultipla(valor, itens, livre) {
   const t = String(valor || ''), tl = t.toLowerCase(), esc = [];
   (tl.match(/\d+/g) || []).forEach(n => { const x = itens[+n - 1]; if (x && !esc.includes(x)) esc.push(x); });
-  itens.forEach(x => { if (x.length > 2 && new RegExp('(^|[^a-zà-ÿ])' + x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-zà-ÿ])').test(tl) && !esc.includes(x)) esc.push(x); });
+  // nomes mais longos primeiro, e o trecho reconhecido sai do texto ("casa em condomínio" não conta também como "casa")
+  let resto = tl;
+  [...itens].sort((a, b) => b.length - a.length).forEach(x => {
+    const re = new RegExp('(^|[^a-zà-ÿ])' + x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-zà-ÿ])');
+    if (x.length > 2 && re.test(resto)) { if (!esc.includes(x)) esc.push(x); resto = resto.replace(re, '$1 $2'); }
+  });
   if (livre) t.split(/,|;|\n|\be\b/).map(x => x.trim()).filter(x => x && !/^\d+$/.test(x) && !itens.some(i => i.toLowerCase() === x.toLowerCase())).forEach(x => {
     // nome parcial ("Moinhos") vira o item da lista ("Moinhos de Vento")
     const xl = x.toLowerCase(), par = x.length >= 4 ? itens.filter(i => i.toLowerCase().startsWith(xl)) : [];
@@ -762,6 +767,7 @@ function escolhaMultipla(valor, itens, livre) {
   });
   return esc;
 }
+const TIPOS_IMOVEL = ['Apartamento', 'Casa', 'Casa em condomínio', 'Cobertura', 'Sala comercial', 'Terreno'];
 const listaNumerada = itens => itens.map((x, i) => (i + 1) + '. ' + x).join('\n');
 function textoPergunta(id) { const q = Q[id]; return typeof q.p === 'function' ? q.p() : q.p; }
 
@@ -878,7 +884,7 @@ function pular(id) {
   if (id === 'ag@reuniao' && f.k_canal === 'visita') return true;
   if (id === 'k_cidade' && lead.frente === 'f_filhos') return true;
   if (id === 'docs' && (f._avista || (f.credito && f.credito !== 'nao'))) return true;
-  if (id === 'dorms' && ['Sala comercial', 'Terreno'].includes(f.tipo)) return true;
+  if (id === 'dorms' && (f._tipos || [f.tipo]).every(x => ['Sala comercial', 'Terreno'].includes(x))) return true;
   if (id === 'moradores' && f.uso === 'Investir') return true;
   return false;
 }
@@ -1004,6 +1010,14 @@ function aposResposta(id, valor) {
       const novos = String(valor).split(/,|;| e /).map(x => x.trim()).filter(Boolean);
       f._bairros = [...new Set((f._bairros || []).concat(novos))]; f.bairros = f._bairros.join(', ');
       if (f._bairros.length < 6) inserir(['bairros_mais']);
+      return;
+    }
+    case 'tipo': {
+      if (/tanto faz|qualquer/i.test(valor)) { f._tipos = ['Casa', 'Apartamento']; f.tipo = 'Casa ou apartamento'; return; }
+      const esc = escolhaMultipla(valor, TIPOS_IMOVEL, false);
+      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula.'); inserir(['tipo']); return; }
+      f._tipos = esc; f.tipo = esc.join(', ');
+      texto('Anotado: ' + f.tipo.toLowerCase() + '.');
       return;
     }
     case 'bairros': {
