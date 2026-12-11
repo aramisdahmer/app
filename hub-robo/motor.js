@@ -1130,6 +1130,7 @@ function iniciarFollowup(v) {
 }
 
 function iniciarFrente(frente) {
+  if (!lead.ficha._frente_entrada && frente !== 'imoveis') lead.ficha._frente_entrada = frente;
   lead.frente = frente;
   if (frente === 'imoveis') { lead.fila = ['objetivo']; return; }
   if (frente === 'f_alavancagem') { iniciarObjetivo('alavancagem'); return; }
@@ -1147,6 +1148,7 @@ function iniciarFrente(frente) {
 
 function iniciarObjetivo(valor) {
   if (valor === 'empresas') return iniciarFrente('f_empresas');
+  if (!lead.ficha._frente_entrada) lead.ficha._frente_entrada = valor === 'alavancagem' ? 'f_alavancagem' : ['comprar', 'vender_comprar', 'vender', 'alugar_prop', 'alugar_morar'].includes(valor) ? 'imoveis' : null;
   if (valor === 'alavancagem') { const jaExplicou = lead.frente === 'f_alavancagem' && lead.origem !== 'direto'; lead.ficha.uso = 'Alavancagem'; lead.ficha._alavancagem = true; if (!jaExplicou) texto(TEXTO_ALAVANCAGEM); valor = 'comprar'; }
   const anuncioDeImovel = lead.origem === 'anuncio' && (!lead.frente || lead.frente === 'imoveis');
   lead.objetivo = valor;
@@ -1506,6 +1508,15 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
   }
 }
 
+// CRM: a aba é a frente pela qual o cliente entrou (anúncio, site ou a primeira escolha); as outras frentes viram etiquetas
+const ABA_FRENTE = { imoveis: 'urban', f_alavancagem: 'alavancagem', f_empresas: 'empresas', f_credito_analise: 'credito', f_patrimonio: 'safra', f_fundos: 'safra', f_exterior: 'safra', f_educacao: 'cursos', f_consorcio: 'consorcio', f_vida: 'vida', f_protecao: 'seguros', f_carros: 'carros', f_construtora: 'construtora', f_ia: 'verticia', f_saude: 'saude', f_moveis: 'moveis', f_conserto: 'conserto', f_eventos: 'eventos', f_jiujitsu: 'jiujitsu', f_filhos: 'jornada', f_castro: 'castro' };
+function dadosCRM() {
+  const f = lead.ficha;
+  const entrada = (['anuncio', 'site'].includes(lead.origem) && f._frente_anuncio) || f._frente_entrada || (lead.frente && FRENTES_INFO[lead.frente] ? lead.frente : null);
+  const etiquetas = [...new Set([lead.frente].concat(f.frentes_extra || [], (f._historico || []).map(h => h.frente)))].filter(k => k && k !== entrada && FRENTES_INFO[k]).map(k => FRENTES[k]);
+  if (f.clareza === 'sim') etiquetas.push('Reunião de clareza');
+  return { aba: ABA_FRENTE[entrada] || null, frenteEntrada: entrada && FRENTES[entrada] ? FRENTES[entrada] : null, etiquetas };
+}
 const resultado = {
   lead: {
     telefone: lead.telefone, nome: lead.nome, email: lead.email, origem: lead.origem, anuncio: lead.anuncio,
@@ -1526,6 +1537,7 @@ const resultado = {
   enviar: enviar.map(m => Object.assign({ messaging_product: 'whatsapp', to: msg.telefone }, JSON.parse(JSON.stringify(m)))),
   eventos: eventos.concat(enviar.map(m => ({ direcao: 'saida', tipo: m.type, conteudo: m }))),
   alerta, agenda, acao,
+  crm: dadosCRM(),
   interesses: alerta && ['concluido', 'humano'].includes(lead.status) ? interesses() : [],
   phoneNumberId: msg.phoneNumberId,
 };

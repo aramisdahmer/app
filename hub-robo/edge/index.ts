@@ -129,7 +129,7 @@ function areaDoLead(L: any) {
 function itemLead(codigo: string, L: any, alerta: string, toques: any[], agenda: any[]) {
   const f = L.ficha ?? {};
   const frente = f._frente_anuncio && f._frente_anuncio !== "imoveis" ? f._frente_anuncio : L.frente;
-  const area = areaDoLead(L);
+  const area = L.__crm?.aba || areaDoLead(L);
   const servicos = new Set<string>(SERV_OBJ[L.objetivo] ?? []);
   for (const k of [frente, ...(f.frentes_extra ?? [])]) if (SERV_FRENTE[k]) servicos.add(SERV_FRENTE[k]);
   if (f.k_assunto === "Comprar") servicos.add("imovel_compra");
@@ -142,7 +142,7 @@ function itemLead(codigo: string, L: any, alerta: string, toques: any[], agenda:
     tipoUrban: ["vender", "alugar_prop"].includes(L.objetivo) || f.k_assunto === "Vender ou alugar" ? "Proprietário" : "Comprador",
     origem: "Robô WhatsApp · " + (L.origem === "anuncio" ? "anúncio" + (L.anuncio?.headline ? " " + L.anuncio.headline : "") : L.origem === "followup" ? "follow-up" : L.origem || "direto") + " · " + codigo,
     interesse, obs: L.pauta || "", etapa: L.status === "humano" ? "conversa" : temAgenda ? "reuniao" : "cadencia", cadencia: "ativa",
-    servicos: [...servicos], atividades, nota: alerta };
+    servicos: [...servicos], atividades, nota: alerta, etiquetas: L.__crm?.etiquetas ?? [], frenteEntrada: L.__crm?.frenteEntrada ?? null };
 }
 
 // ---------- Agenda Google (sem n8n) ----------
@@ -268,7 +268,7 @@ Deno.serve(async (req: Request) => {
   }
   let aviso: unknown = null;
   if (out.alerta) {
-    crm.push(await paraCRM(c, itemLead(salvo.codigo, { ...out.lead, telefone: msg.telefone }, out.alerta, toques, out.agenda ?? [])));
+    crm.push(await paraCRM(c, itemLead(salvo.codigo, { ...out.lead, telefone: msg.telefone, __crm: out.crm }, out.alerta, toques, out.agenda ?? [])));
     aviso = await avisar(c, out.alerta, msg.telefone, salvo.id, areaDoLead(out.lead));
   }
 
