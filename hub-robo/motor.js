@@ -1504,7 +1504,9 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
     // 1ª mensagem: o objetivo do Aramis (e, só para imóvel, a curiosidade do benefício)
     // saudação curta primeiro; o conteúdo vem na mensagem seguinte
     const pn = lead.nome ? lead.nome.trim().split(' ')[0] : '';
-    texto('Olá' + (pn && /^[A-Za-zÀ-ÿ'-]{2,}$/.test(pn) ? ', ' + pn[0].toUpperCase() + pn.slice(1).toLowerCase() : '') + '! Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + '. Sou eu quem faz o seu diagnóstico.');
+    texto('Olá' + (pn && /^[A-Za-zÀ-ÿ'-]{2,}$/.test(pn) ? ', ' + pn[0].toUpperCase() + pn.slice(1).toLowerCase() : '') + '! Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + '. Sou eu quem faz o seu diagnóstico.\n\nSalve o contato abaixo para reconhecer as próximas mensagens do Aramis.');
+    // cartão de contato: quem salva passa a ver "Aramis Dahmer" no topo da conversa, em vez do número
+    enviar.push({ type: 'contacts', contacts: [{ name: { formatted_name: 'Aramis Dahmer', first_name: 'Aramis', last_name: 'Dahmer' }, org: { company: 'Safra Invest', title: 'Private Banker' }, phones: [{ phone: '+55 51 2510-0139', wa_id: '555125100139', type: 'WORK' }] }] });
     if (daFrente && textoFrente(lead.frente)) texto(textoFrente(lead.frente));
     else texto(
       'O objetivo do Aramis é ajudar pessoas e empresas a construir e preservar patrimônio.\n\n' +
