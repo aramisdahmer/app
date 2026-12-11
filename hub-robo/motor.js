@@ -440,7 +440,7 @@ function textoFrente(k) {
 // mensagem 1 do follow-up de cada frente (modelo para aprovação na Meta: {{1}} = primeiro nome)
 function fuTexto(k, nome) {
   const n1 = nome || '{{1}}';
-  if (k === 'imoveis') return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest e consultor imobiliário.\n\nVocê se interessou pelo nosso anúncio de imóveis, e o Aramis tentou falar com você por telefone nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\nAntes de qualquer visita, o Aramis faz a conta com você: quanto você pode financiar, se o FGTS entra na entrada e se o seu imóvel atual pode fazer parte do pagamento.\n\nVocê escolhe por onde começar:';
+  if (k === 'imoveis') return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest.\n\nVocê se interessou pelo nosso anúncio de imóveis, e o Aramis tentou falar com você por telefone nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\nAntes de qualquer visita, o Aramis faz a conta com você: quanto você pode financiar, se o FGTS entra na entrada e se o seu imóvel atual pode fazer parte do pagamento.\n\nVocê escolhe por onde começar:';
   const ck = chaveAbertura(k), a = ABERTURA[ck]; if (!a) return null;
   const assunto = ck === 'f_fgts' ? 'antecipação do FGTS' : minuscula(k).replace(/ \(.*\)$/, '');
   return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest. Você demonstrou interesse em ' + assunto + ', e o Aramis tentou falar com você nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\n' + a[0] + '\n\nSão cerca de ' + nPerguntas(ck) + ' perguntas, tocando nas opções. No fim, você recebe ' + a[1] + '.';
@@ -1490,7 +1490,7 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
     // 1ª mensagem: o objetivo do Aramis (e, só para imóvel, a curiosidade do benefício)
     // saudação curta primeiro; o conteúdo vem na mensagem seguinte
     const pn = lead.nome ? lead.nome.trim().split(' ')[0] : '';
-    texto('Olá' + (pn && /^[A-Za-zÀ-ÿ'-]{2,}$/.test(pn) ? ', ' + pn[0].toUpperCase() + pn.slice(1).toLowerCase() : '') + '! Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + (deImovel ? ' e consultor imobiliário' : '') + '. Sou eu quem faz o seu diagnóstico.');
+    texto('Olá' + (pn && /^[A-Za-zÀ-ÿ'-]{2,}$/.test(pn) ? ', ' + pn[0].toUpperCase() + pn.slice(1).toLowerCase() : '') + '! Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + '. Sou eu quem faz o seu diagnóstico.');
     if (daFrente && textoFrente(lead.frente)) texto(textoFrente(lead.frente));
     else texto(
       'O objetivo do Aramis é ajudar pessoas e empresas a construir e preservar patrimônio.\n\n' +
