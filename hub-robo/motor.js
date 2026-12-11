@@ -439,10 +439,10 @@ function textoFrente(k) {
 // mensagem 1 do follow-up de cada frente (modelo para aprovação na Meta: {{1}} = primeiro nome)
 function fuTexto(k, nome) {
   const n1 = nome || '{{1}}';
-  if (k === 'imoveis') return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, consultor imobiliário.\n\nVocê se interessou pelo nosso anúncio de imóveis, e o Aramis tentou falar com você por telefone nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\nAntes de qualquer visita, o Aramis faz a conta com você: quanto você pode financiar, se o FGTS entra na entrada e se o seu imóvel atual pode fazer parte do pagamento.\n\nVocê escolhe por onde começar:';
+  if (k === 'imoveis') return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest e consultor imobiliário.\n\nVocê se interessou pelo nosso anúncio de imóveis, e o Aramis tentou falar com você por telefone nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\nAntes de qualquer visita, o Aramis faz a conta com você: quanto você pode financiar, se o FGTS entra na entrada e se o seu imóvel atual pode fazer parte do pagamento.\n\nVocê escolhe por onde começar:';
   const ck = chaveAbertura(k), a = ABERTURA[ck]; if (!a) return null;
   const assunto = ck === 'f_fgts' ? 'antecipação do FGTS' : minuscula(k).replace(/ \(.*\)$/, '');
-  return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer. Você demonstrou interesse em ' + assunto + ', e o Aramis tentou falar com você nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\n' + a[0] + '\n\nSão cerca de ' + nPerguntas(ck) + ' perguntas, tocando nas opções. No fim, você recebe ' + a[1] + '.';
+  return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest. Você demonstrou interesse em ' + assunto + ', e o Aramis tentou falar com você nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\n' + a[0] + '\n\nSão cerca de ' + nPerguntas(ck) + ' perguntas, tocando nas opções. No fim, você recebe ' + a[1] + '.';
 }
 function fuBotoes(k) {
   if (k === 'imoveis') return [['fu_visita', 'Visitar o imóvel antes'], ['fu_sim', 'Simular financiamento'], ['fu_credito', 'Análise de crédito'], ['fu_troca', 'Tenho imóvel na troca']];
@@ -1439,8 +1439,8 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
     const deImovel = lead.origem === 'anuncio' && (!lead.frente || lead.frente === 'imoveis');
     const daFrente = (lead.origem === 'anuncio' && !deImovel) || (lead.origem === 'site' && lead.frente && lead.frente !== 'imoveis');
     // 1ª mensagem: o objetivo do Aramis (e, só para imóvel, a curiosidade do benefício)
-    if (daFrente && textoFrente(lead.frente)) texto('Olá! Aqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer. Sou eu quem faz o seu diagnóstico.\n\n' + textoFrente(lead.frente));
-    else texto('Olá! Aqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer' + (deImovel ? ', consultor imobiliário' : '') + '. Sou eu quem faz o seu diagnóstico.\n\n' +
+    if (daFrente && textoFrente(lead.frente)) texto('Olá! Aqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest. Sou eu quem faz o seu diagnóstico.\n\n' + textoFrente(lead.frente));
+    else texto('Olá! Aqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + (deImovel ? ' e consultor imobiliário' : '') + '. Sou eu quem faz o seu diagnóstico.\n\n' +
       'O objetivo do Aramis é ajudar pessoas e empresas a construir e preservar patrimônio.\n\n' +
       (deImovel
         ? 'Muita gente compra um imóvel no calor do momento, contando que vai ter a mesma renda pelos próximos 30 anos. Aqui a conta vem antes, para a compra caber hoje e continuar cabendo amanhã.\n\nPor que vale responder tudo: cada resposta substitui uma ligação e evita uma visita perdida. Quem conclui o diagnóstico tem retorno pessoal do Aramis com prioridade.\n\n' + TEXTO_BENEFICIO
