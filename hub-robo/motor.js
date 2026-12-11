@@ -46,6 +46,7 @@ const CONFIG = {
 const CIDADES = [['Porto Alegre', 'Porto Alegre'], ['Canoas', 'Canoas'], ['Cachoeirinha', 'Cachoeirinha'], ['Gravataí', 'Gravataí'], ['Santa Catarina', 'Santa Catarina', 'Florianópolis, Balneário Camboriú e outras'], ['Outra cidade do RS', 'Outra cidade do RS'], ['Outro estado', 'Outro estado']];
 const CIDADES_SC = [['Florianópolis', 'Florianópolis'], ['Balneário Camboriú', 'Balneário Camboriú'], ['Itapema', 'Itapema'], ['Itajaí', 'Itajaí'], ['São José (SC)', 'São José'], ['Joinville', 'Joinville'], ['Blumenau', 'Blumenau'], ['Outra cidade de SC', 'Outra cidade de SC']];
 const linkOk = u => !!u && /^https?:\/\//.test(u) && !/SEU-SITE/.test(u);
+const MARCAS = ['Fiat', 'Volkswagen', 'Chevrolet', 'Toyota', 'Ford', 'Hyundai', 'Honda', 'Jeep', 'Renault', 'Nissan', 'Peugeot', 'Citroën', 'BYD', 'GWM', 'Caoa Chery', 'Mitsubishi', 'Kia', 'BMW', 'Mercedes-Benz', 'Audi', 'Volvo', 'Land Rover', 'Porsche', 'Tesla', 'Ferrari', 'Lamborghini', 'Bugatti', 'Outra marca'];
 const EXTRAS = ['Sacada com churrasqueira', 'Pátio ou quintal', 'Suíte', 'Piscina e lazer', 'Portaria 24 h', 'Elevador', 'Aceita pet', 'Perto de escola', 'Perto do trabalho', 'Mobiliado', 'Área gourmet', 'Home office', 'Energia solar', 'Vista livre'];
 const FAIXA_VALOR = [['ate250', 'Até R$ 250 mil'], ['250a400', 'R$ 250 a 400 mil'], ['400a600', 'R$ 400 a 600 mil'], ['600a1mi', 'R$ 600 mil a 1 mi'], ['1mi+', 'Acima de R$ 1 mi']];
 const FAIXA_LIGACAO = [['07-09', 'Manhã, 7h às 9h'], ['09-12', 'Manhã, 9h ao meio-dia'], ['12-15', 'Tarde, 12h às 15h'], ['15-18', 'Tarde, 15h às 18h'], ['18-20', 'Noite, 18h às 20h'], ['20-22', 'Noite, 20h às 22h']];
@@ -586,7 +587,10 @@ const Q = {
   fi_idades: { e: 0, l: 'Idade das crianças', t: 'l', p: 'Qual a idade das crianças?', r: 'Escolher', o: [['0 a 3 anos', '0 a 3 anos'], ['4 a 7 anos', '4 a 7 anos'], ['8 a 12 anos', '8 a 12 anos'], ['13 anos ou mais', '13 anos ou mais'], ['Idades variadas', 'Idades variadas']] },
   // compra e venda de carros
   car_lado: { e: 0, l: 'Carro', t: 'b', p: 'Sobre carros, você quer…', o: [['Comprar', 'Comprar um carro'], ['Vender', 'Vender o meu carro'], ['Trocar', 'Trocar de carro']] },
-  car_modelo: { e: 0, l: 'Modelo', t: 't', p: () => lead.ficha.car_lado === 'Comprar' ? 'Qual carro você procura? Marca, modelo e ano, do seu jeito. Por exemplo: Corolla 2020 ou SUV até 2022.' : 'Qual é o seu carro? Marca, modelo, ano e quilometragem. Por exemplo: Onix 2019, 60 mil km.', b: [['depois', 'Explico na conversa']] },
+  car_anuncio: { e: 0, l: 'Carro do anúncio', t: 'b', p: () => 'Você veio pelo anúncio' + (lead.anuncio && lead.anuncio.headline ? ' *' + lead.anuncio.headline + '*' : ' do carro à venda') + '.\n\nÉ esse carro que você procura? Toque em "Ver outras marcas" para conhecer as marcas com que o Aramis trabalha e, se quiser, incluir outra.', o: [['este', 'É esse carro'], ['os_dois', 'Esse e outras marcas'], ['marcas', 'Ver outras marcas']] },
+  car_marcas: { e: 0, l: 'Marcas de interesse', t: 'l', p: () => (lead.ficha._marcas || []).length ? 'Qual outra marca?' : 'Estas são as marcas com que o Aramis trabalha. Qual te interessa? Depois você pode incluir outras.', r: 'Ver marcas', o: () => MARCAS.filter(m => !(lead.ficha._marcas || []).includes(m)).map(m => [m, m]) },
+  car_marcas_mais: { e: 0, t: 'b', p: () => 'Anotado: ' + lead.ficha._marcas.join(', ') + '. Quer incluir outra marca?', o: [['sim', 'Incluir outra'], ['nao', 'É só isso']] },
+  car_modelo: { e: 0, l: 'Modelo', t: 't', p: () => lead.ficha.car_lado === 'Vender' ? 'Qual é o seu carro? Marca, modelo, ano e quilometragem. Por exemplo: Onix 2019, 60 mil km.' : 'Tem algum modelo e ano em mente? Escreva do seu jeito. Por exemplo: Corolla 2020 ou SUV até 2022.', b: [['depois', 'Ainda não sei']] },
   car_valor: { e: 0, l: 'Faixa de valor', t: 'l', p: () => lead.ficha.car_lado === 'Vender' ? 'Por quanto você quer vender, mais ou menos?' : 'Quanto quer investir no carro?', r: 'Escolher', o: [['Até R$ 50 mil', 'Até R$ 50 mil'], ['R$ 50 a 100 mil', 'R$ 50 a 100 mil'], ['R$ 100 a 200 mil', 'R$ 100 a 200 mil'], ['Acima de R$ 200 mil', 'Acima de R$ 200 mil'], ['Quero avaliação', 'Quero uma avaliação']] },
   car_pagamento: { e: 0, l: 'Pagamento', t: 'l', p: 'Como pretende pagar?', r: 'Escolher', o: [['À vista', 'À vista'], ['Financiamento', 'Financiamento'], ['Consórcio', 'Consórcio'], ['Carro na troca', 'Meu carro na troca'], ['Ainda não sei', 'Ainda não sei']] },
   car_prazo: { e: 0, l: 'Prazo', t: 'b', p: 'Para quando?', o: [['Até 30 dias', 'Até 30 dias'], ['Até 3 meses', 'Até 3 meses'], ['Sem pressa', 'Sem pressa']] },
@@ -696,7 +700,7 @@ const FILA = {
   f_moveis: ['mv_ambientes', 'mv_imovel', 'mv_quando', 'mv_valor', 'mv_planta'],
   f_filhos: ['fi_quantos', 'fi_idades', 'fi_aprender', 'fi_acao'],
   f_vida: ['s_detalhe', 's_coberturas', 's_dependentes', 's_atual'],
-  f_carros: ['car_lado', 'car_modelo', 'car_valor', 'car_pagamento', 'car_prazo'],
+  f_carros: ['car_lado', 'car_anuncio', 'car_marcas', 'car_modelo', 'car_valor', 'car_pagamento', 'car_prazo'],
   f_conserto: ['cz_aparelho', 'cz_problema', 'cz_onde', 'cz_urgencia'],
   f_jiujitsu: ['jj_para', 'jj_nivel', 'jj_objetivo', 'jj_local', 'jj_frequencia'],
   f_eventos: ['ev_tipo', 'ev_precisa', 'ev_comida', 'ev_pessoas', 'ev_data'],
@@ -839,6 +843,10 @@ function pular(id) {
   if (id === 'uso' && f.uso) return true;
   if (id === 'ev_comida' && f.ev_precisa === 'Segurança') return true;
   if (id === 'car_pagamento' && f.car_lado === 'Vender') return true;
+  if (id === 'car_anuncio' && (f.car_lado === 'Vender' || !(lead.origem === 'anuncio' && f._frente_anuncio === 'f_carros'))) return true;
+  if (id === 'car_marcas' && (f.car_lado === 'Vender' || f.car_anuncio === 'este' || (f._marcas || []).length && !f._mais_marca)) return true;
+  if (id === 'car_modelo' && f.car_anuncio === 'este') return true;
+  if (id === 'car_valor' && f.car_anuncio === 'este') return true;
   if (id === 's_dependentes' && f.s_tipo !== 'Seguro de vida') return true;
   if (id === 's_coberturas' && f.s_tipo !== 'Seguro de vida') return true;
   if (id === 'ag@reuniao' && f.k_canal === 'visita') return true;
@@ -944,6 +952,14 @@ function aposResposta(id, valor) {
     }
     case 'local':
       f._bairros = []; f.bairros = null; f.local_outro = null;
+      return;
+    case 'car_marcas':
+      f._mais_marca = false;
+      f._marcas = [...new Set((f._marcas || []).concat(valor))]; f.car_marcas = f._marcas.join(', ');
+      if (valor !== 'Outra marca' && MARCAS.some(m => !f._marcas.includes(m)) && f._marcas.length < 6) inserir(['car_marcas_mais']);
+      return;
+    case 'car_marcas_mais':
+      if (valor === 'sim') { f._mais_marca = true; inserir(['car_marcas']); }
       return;
     case 'local_sc':
       f.local = valor; f._uf = 'SC';
