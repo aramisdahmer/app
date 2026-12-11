@@ -281,22 +281,41 @@ Deno.serve(async (req: Request) => {
   }
   // visitas e reuniões marcadas viram eventos na agenda Google, com convite ao Aramis e ao cliente
   let eventos: unknown = null;
-  if (!teste && (out.agenda ?? []).length) eventos = await criarEventosGoogle(c, out.agenda, salvo.id, msg.telefone);
+  if (!teste && (out.agenda ?? []).length) eventos = await criarEventosGoogle(c, out.agenda, salvo.id, msg.telefone, msg.phoneNumberId);
   return json(teste ? { codigo: salvo.codigo, etapa: out.lead.etapa, status: out.lead.status, enviar: out.enviar, alerta: out.alerta, agenda: out.agenda, acao: out.acao, toques: toques.length, crm, aviso } : { ok: true, enviados: enviados.length, eventos });
 });
 
 // cria os eventos na agenda Google conectada ao robô (convidados: hub_config.agenda_convidados + e-mail do cliente)
-async function criarEventosGoogle(c: Record<string, any>, itens: any[], leadId: string | null, tel: string) {
+async function criarEventosGoogle(c: Record<string, any>, itens: any[], leadId: string | null, tel: string, phoneId?: string) {
   const tk = await googleToken(c); if (!tk) return "agenda Google não conectada";
   const fixos = String(c.agenda_convidados ?? "aramis.stalyn@gmail.com").split(/[,;\s]+/).filter((e) => /@/.test(e));
   const res: unknown[] = [];
   for (const a of itens) {
     const convidados = [...new Set(fixos.concat(a.email && /@/.test(a.email) ? [a.email] : []))].map((email) => ({ email }));
-    const corpo = { summary: a.titulo, description: (a.descricao ?? "") + "\n\nWhatsApp: https://wa.me/" + tel, start: { dateTime: a.inicio, timeZone: "America/Sao_Paulo" }, end: { dateTime: a.fim, timeZone: "America/Sao_Paulo" },
+    const corpo: Record<string, unknown> = { summary: a.titulo, description: (a.descricao ?? "") + "\n\nWhatsApp: https://wa.me/" + tel, start: { dateTime: a.inicio, timeZone: "America/Sao_Paulo" }, end: { dateTime: a.fim, timeZone: "America/Sao_Paulo" },
       attendees: convidados, reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 60 }, { method: "popup", minutes: 15 }] } };
-    const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=all", { method: "POST", headers: { Authorization: `Bearer ${tk}`, "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    // reunião online: o Google cria o link do Meet junto com o evento
+    if (a.meet) corpo.conferenceData = { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: "hangoutsMeet" } } };
+    const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=all&conferenceDataVersion=1", { method: "POST", headers: { Authorization: `Bearer ${tk}`, "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
     const j = await r.json().catch(() => null);
-    res.push({ status: r.status, id: j?.id ?? null, link: j?.htmlLink ?? null, erro: j?.error?.message ?? null });
+    const meet = j?.hangoutLink ?? j?.conferenceData?.entryPoints?.find((e: any) => e.entryPointType === "video")?.uri ?? null;
+    res.push({ status: r.status, id: j?.id ?? null, link: j?.htmlLink ?? null, meet, erro: j?.error?.message ?? null });
+    if (r.ok && a.lembretes) {
+      const ini = new Date(a.inicio), n1 = String(a.nome || "").split(" ")[0];
+      const oi = n1 ? "Oi, " + n1 + "! " : "Oi! ";
+      const local = meet ? "\n\nLink da videochamada (Google Meet): " + meet : "";
+      // link do Meet já para o cliente, logo depois de escolher o horário
+      if (meet && TOKEN && phoneId) await waEnviar(phoneId, { messaging_product: "whatsapp", to: tel, type: "text", text: { body: "Aqui está o link da sua conversa com o Aramis, " + a.dia + ", às " + a.hora + ":\n" + meet + "\n\nVocê também recebe o convite no e-mail, se informou, e um lembrete um dia antes.", preview_url: false } });
+      // lembretes no CRM, com a mensagem pronta: 1 dia antes e 1 hora antes
+      const d1 = new Date(ini.getTime() - 24 * 3600000), h1 = new Date(ini.getTime() - 3600000);
+      const atividades = [
+        { tipo: "WhatsApp", data: ymd(d1), hora: hm(d1), passo: "LEMBRETE", detalhes: "Lembrete da reunião · 1 dia antes · " + a.contexto,
+          texto: oi + "Passando para lembrar: amanhã, " + a.dia + ", às " + a.hora + ", " + String(a.contexto).toLowerCase() + "." + local + "\n\nSe precisar remarcar, é só responder aqui." },
+        { tipo: "WhatsApp", data: ymd(h1), hora: hm(h1), passo: "LEMBRETE", detalhes: "Lembrete da reunião · 1 hora antes · " + a.contexto,
+          texto: oi + "Daqui a 1 hora, às " + a.hora + ": " + String(a.contexto).toLowerCase() + "." + local + "\n\nAté já!" }
+      ];
+      await paraCRM(c, { tipo: "crm-atvs", id: "robo-lembretes-" + (j?.id ?? Date.now()), telefone: "+" + tel, atividades });
+    }
   }
   await sb.from("hub_eventos").insert({ lead_id: leadId, telefone: tel, direcao: "sistema", tipo: "agenda_google", conteudo: { resultado: res } });
   return res;

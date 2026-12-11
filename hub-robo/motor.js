@@ -1379,7 +1379,10 @@ function reservarAgenda() {
   for (const ctx of ['visita', 'fotos', 'clareza', 'reuniao']) {
     ((f.ag || {})[ctx] || []).forEach((o, i) => {
       const ini = new Date(quando(o.dia, o.hora)); const fim = new Date(ini.getTime() + CONFIG.duracaoReuniao * 60000);
-      agenda.push({ titulo: 'AGENDADO (confirmar) · ' + CTX[ctx]() + ' · ' + (lead.nome || lead.telefone), inicio: ini.toISOString(), fim: fim.toISOString(), descricao: rotuloFicha(), email: lead.email || '' });
+      // a reunião fica no horário que o cliente escolheu; o robô cria o link do Meet (quando é online) e os lembretes no CRM
+      const online = ctx === 'clareza' || f.k_canal === 'video' || f.atendimento === 'video';
+      agenda.push({ titulo: 'AGENDADO · ' + CTX[ctx]() + ' · ' + (lead.nome || lead.telefone), inicio: ini.toISOString(), fim: fim.toISOString(), descricao: rotuloFicha(), email: lead.email || '',
+        lembretes: true, contexto: CTX[ctx](), meet: online, nome: lead.nome || '', dia: rotuloDia(o.dia), hora: o.hora });
     });
   }
   if (lead.previsao_contato && !Object.values(f.ag || {}).some(l => l.length)) agenda.push({ titulo: 'RETORNO AO CLIENTE · ' + (lead.nome || lead.telefone) + ' · ' + (lead.codigo || ''), inicio: lead.previsao_contato, fim: new Date(new Date(lead.previsao_contato).getTime() + 30 * 60000).toISOString(), descricao: rotuloFicha(), email: '' });
