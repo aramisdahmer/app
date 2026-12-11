@@ -279,8 +279,28 @@ Deno.serve(async (req: Request) => {
       enviados.push({ status: r.status, corpo: await r.json().catch(() => null) });
     }
   }
-  return json(teste ? { codigo: salvo.codigo, etapa: out.lead.etapa, status: out.lead.status, enviar: out.enviar, alerta: out.alerta, agenda: out.agenda, acao: out.acao, toques: toques.length, crm, aviso } : { ok: true, enviados: enviados.length });
+  // visitas e reuniões marcadas viram eventos na agenda Google, com convite ao Aramis e ao cliente
+  let eventos: unknown = null;
+  if (!teste && (out.agenda ?? []).length) eventos = await criarEventosGoogle(c, out.agenda, salvo.id, msg.telefone);
+  return json(teste ? { codigo: salvo.codigo, etapa: out.lead.etapa, status: out.lead.status, enviar: out.enviar, alerta: out.alerta, agenda: out.agenda, acao: out.acao, toques: toques.length, crm, aviso } : { ok: true, enviados: enviados.length, eventos });
 });
+
+// cria os eventos na agenda Google conectada ao robô (convidados: hub_config.agenda_convidados + e-mail do cliente)
+async function criarEventosGoogle(c: Record<string, any>, itens: any[], leadId: string | null, tel: string) {
+  const tk = await googleToken(c); if (!tk) return "agenda Google não conectada";
+  const fixos = String(c.agenda_convidados ?? "aramis.stalyn@gmail.com").split(/[,;\s]+/).filter((e) => /@/.test(e));
+  const res: unknown[] = [];
+  for (const a of itens) {
+    const convidados = [...new Set(fixos.concat(a.email && /@/.test(a.email) ? [a.email] : []))].map((email) => ({ email }));
+    const corpo = { summary: a.titulo, description: (a.descricao ?? "") + "\n\nWhatsApp: https://wa.me/" + tel, start: { dateTime: a.inicio, timeZone: "America/Sao_Paulo" }, end: { dateTime: a.fim, timeZone: "America/Sao_Paulo" },
+      attendees: convidados, reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 60 }, { method: "popup", minutes: 15 }] } };
+    const r = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?sendUpdates=all", { method: "POST", headers: { Authorization: `Bearer ${tk}`, "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    const j = await r.json().catch(() => null);
+    res.push({ status: r.status, id: j?.id ?? null, link: j?.htmlLink ?? null, erro: j?.error?.message ?? null });
+  }
+  await sb.from("hub_eventos").insert({ lead_id: leadId, telefone: tel, direcao: "sistema", tipo: "agenda_google", conteudo: { resultado: res } });
+  return res;
+}
 
 // roda a cada 15 min (seg a sex, 9h às 19h): manda os follow-ups vencidos
 async function rodarCadencia(c: Record<string, any>) {

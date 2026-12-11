@@ -14,52 +14,69 @@ const CONFIG = {
     mip: [[30, 0.00010], [40, 0.00014], [50, 0.00026], [60, 0.00060], [99, 0.00130]], dfi: 0.000069,
     // Minha Casa Minha Vida 2026 (urbano): teto de renda e taxa de referência por faixa (o maior valor da faixa; varia por região)
     mcmv: [[3200, 'Faixa 1', 5.25, 275000], [5000, 'Faixa 2', 7.00, 275000], [9600, 'Faixa 3', 8.16, null], [13000, 'Faixa 4', 10.00, 600000]] },
-  linkLivro: 'https://SEU-SITE/engenharia-patrimonial-capitulo-1',
+  linkLivro: '',        // link do 1º capítulo (página); vazio = usa o PDF abaixo
+  pdfCapitulo: '',      // link público do PDF do 1º capítulo (enviado como documento no WhatsApp)
+  telefonesTeste: ['555181112981', '5551981112981', '5551993629843', '555193629843'], // quem pode usar o comando TESTE
   duracaoReuniao: 60,            // minutos bloqueados por opção de horário
   antecedenciaMin: 120,          // a 1ª opção começa pelo menos 2 h depois de agora
   eventosQueNaoBloqueiam: ['prospec'], // ex.: a quarta de prospecção aceita visitas e reuniões
   janelaContato: ['08:00', '20:30'],   // horário em que o Aramis retorna ao cliente
   // disponibilidade semanal para visitas e reuniões (0 = domingo). Ajustar quando o Aramis enviar a dele.
   disponibilidade: { 0: [['08:00', '12:00']], 1: [['08:00', '21:00']], 2: [['08:00', '21:00']], 3: [['08:00', '21:00']], 4: [['08:00', '21:00']], 5: [['08:00', '21:00']], 6: [['08:00', '18:00']] },
-  linkCompraLivro: 'https://SEU-SITE/livro-engenharia-patrimonial',
-  linkJornada: 'https://SEU-SITE/jornada-do-saber',
+  linkCompraLivro: '',  // link do livro completo (o Aramis envia)
+  linkJornada: '',      // link de cadastro da Jornada do Saber; vazio = o Aramis envia
   // valor pedido de cada imóvel anunciado, pelo id do anúncio (source_id). Sem ele, o robô lê o "R$" do título ou do texto do anúncio.
   precosAnuncio: {},
   horasRetorno: 24,   // cliente em conversa com o Aramis que volta depois disso recebe a recapitulação
   // bairros oferecidos em cada cidade (revisar)
   bairros: {
-    'Porto Alegre': ['Centro Histórico', 'Moinhos de Vento', 'Bela Vista', 'Petrópolis', 'Menino Deus', 'Cidade Baixa', 'Zona Sul', 'Zona Norte', 'Jardim Botânico'],
-    'Canoas': ['Centro', 'Marechal Rondon', 'N. Sra. das Graças', 'Igara', 'Niterói', 'São José', 'Estância Velha', 'Mathias Velho', 'Harmonia'],
-    'Cachoeirinha': ['Centro', 'Vila Imbuí', 'Parque da Matriz', 'Granja Esperança', 'Vista Alegre', 'Parque Brasília'],
-    'Gravataí': ['Centro', 'Parque dos Anjos', 'Morada do Vale', 'São Geraldo', 'Salgado Filho', 'Dom Feliciano'],
+    'Porto Alegre': ['Centro Histórico', 'Moinhos de Vento', 'Bela Vista', 'Petrópolis', 'Mont\'Serrat', 'Auxiliadora', 'Rio Branco', 'Bom Fim', 'Independência', 'Floresta', 'São João', 'Higienópolis', 'Passo d\'Areia', 'Jardim Lindóia', 'Jardim Europa', 'Chácara das Pedras', 'Três Figueiras', 'Boa Vista', 'Jardim Botânico', 'Partenon', 'Santana', 'Menino Deus', 'Azenha', 'Cidade Baixa', 'Praia de Belas', 'Santa Cecília', 'Glória', 'Teresópolis', 'Cavalhada', 'Tristeza', 'Vila Assunção', 'Ipanema', 'Camaquã', 'Cristal', 'Nonoai', 'Hípica', 'Belém Novo', 'Sarandi', 'Rubem Berta', 'Jardim Itu', 'Cristo Redentor', 'Vila Ipiranga', 'Navegantes', 'Humaitá', 'Protásio Alves', 'Agronomia', 'Restinga', 'Lomba do Pinheiro'],
+    'Canoas': ['Centro', 'Marechal Rondon', 'Nossa Senhora das Graças', 'Igara', 'Niterói', 'São José', 'Estância Velha', 'Mathias Velho', 'Harmonia', 'Fátima', 'Guajuviras', 'Mato Grande', 'Olaria', 'Rio Branco', 'São Luís', 'Brigadeira', 'Industrial'],
+    'Cachoeirinha': ['Centro', 'Vila Imbuí', 'Parque da Matriz', 'Granja Esperança', 'Vista Alegre', 'Parque Brasília', 'Vila Eunice', 'Jardim do Bosque', 'Parque Espírito Santo', 'Jardim Betânia', 'Veranópolis', 'Cohab', 'Morada do Bosque', 'Monte Carlo', 'Central Park', 'Vale do Sol', 'Fátima', 'Princesa Isabel', 'Distrito Industrial'],
+    'Gravataí': ['Centro', 'Parque dos Anjos', 'Morada do Vale', 'São Geraldo', 'Salgado Filho', 'Dom Feliciano', 'Moradas do Sobrado', 'Passo das Pedras', 'Bom Princípio', 'Santa Fé', 'Jansen', 'Neópolis', 'Parque Florido', 'Barnabé', 'Alphaville', 'Ipiranga', 'Vera Cruz', 'Cohab C', 'Itacolomi', 'Renascença'],
+    'Florianópolis': ['Centro', 'Agronômica', 'Trindade', 'Itacorubi', 'Córrego Grande', 'Santa Mônica', 'João Paulo', 'Coqueiros', 'Estreito', 'Capoeiras', 'Jurerê', 'Canasvieiras', 'Ingleses', 'Santo Antônio de Lisboa', 'Lagoa da Conceição', 'Campeche', 'Rio Tavares', 'Ribeirão da Ilha'],
+    'Balneário Camboriú': ['Centro', 'Barra Sul', 'Pioneiros', 'Nações', 'Praia dos Amores', 'Praia Brava', 'Ariribá', 'Vila Real', 'Municípios', 'Estados', 'Barra', 'Nova Esperança'],
+    'Itapema': ['Meia Praia', 'Centro', 'Morretes', 'Canto da Praia', 'Ilhota', 'Tabuleiro', 'Casa Branca'],
+    'Itajaí': ['Centro', 'Fazenda', 'Praia Brava', 'Vila Operária', 'São João', 'Dom Bosco', 'Ressacada', 'Cabeçudas'],
+    'São José (SC)': ['Kobrasol', 'Campinas', 'Barreiros', 'Centro', 'Forquilhinhas', 'Pedra Branca'],
+    'Joinville': ['Centro', 'América', 'Atiradores', 'Glória', 'Anita Garibaldi', 'Bucarein', 'Saguaçu', 'Costa e Silva', 'Santo Antônio', 'Boa Vista'],
+    'Blumenau': ['Centro', 'Victor Konder', 'Vila Nova', 'Ponta Aguda', 'Velha', 'Garcia', 'Itoupava Seca', 'Jardim Blumenau'],
   },
 };
-const CIDADES = [['Porto Alegre', 'Porto Alegre'], ['Canoas', 'Canoas'], ['Cachoeirinha', 'Cachoeirinha'], ['Gravataí', 'Gravataí'], ['Outra cidade do RS', 'Outra cidade do RS'], ['Outro estado', 'Outro estado']];
+const CIDADES = [['Porto Alegre', 'Porto Alegre'], ['Canoas', 'Canoas'], ['Cachoeirinha', 'Cachoeirinha'], ['Gravataí', 'Gravataí'], ['Santa Catarina', 'Santa Catarina', 'Florianópolis, Balneário Camboriú e outras'], ['Outra cidade do RS', 'Outra cidade do RS'], ['Outro estado', 'Outro estado']];
+const CIDADES_SC = [['Florianópolis', 'Florianópolis'], ['Balneário Camboriú', 'Balneário Camboriú'], ['Itapema', 'Itapema'], ['Itajaí', 'Itajaí'], ['São José (SC)', 'São José'], ['Joinville', 'Joinville'], ['Blumenau', 'Blumenau'], ['Outra cidade de SC', 'Outra cidade de SC']];
+const linkOk = u => !!u && /^https?:\/\//.test(u) && !/SEU-SITE/.test(u);
+const EXTRAS = ['Sacada com churrasqueira', 'Pátio ou quintal', 'Suíte', 'Piscina e lazer', 'Portaria 24 h', 'Elevador', 'Aceita pet', 'Perto de escola', 'Perto do trabalho', 'Mobiliado', 'Área gourmet', 'Home office', 'Energia solar', 'Vista livre'];
 const FAIXA_VALOR = [['ate250', 'Até R$ 250 mil'], ['250a400', 'R$ 250 a 400 mil'], ['400a600', 'R$ 400 a 600 mil'], ['600a1mi', 'R$ 600 mil a 1 mi'], ['1mi+', 'Acima de R$ 1 mi']];
 const FAIXA_LIGACAO = [['07-09', 'Manhã, 7h às 9h'], ['09-12', 'Manhã, 9h ao meio-dia'], ['12-15', 'Tarde, 12h às 15h'], ['15-18', 'Tarde, 15h às 18h'], ['18-20', 'Noite, 18h às 20h'], ['20-22', 'Noite, 20h às 22h']];
 
 // Todas as frentes: [nome, explicação breve, título na lista (até 24 caracteres)]
 const FRENTES_INFO = {
   imoveis: ['Imóveis', 'comprar, vender, alugar e trocar, com a conta feita antes.', 'Imóveis'],
+  f_alavancagem: ['Alavancagem patrimonial com imóveis', 'comprar abaixo do valor de mercado com financiamento, morar e revender para subir de patamar, com a conta feita antes.', 'Alavancagem com imóvel'],
   f_empresas: ['Compra e venda de empresas', 'avaliação, busca de comprador e negociação com sigilo.', 'Empresa: comprar/vender'],
   f_credito_analise: ['Crédito', 'análise de crédito, financiamento, home equity e antecipação do FGTS.', 'Crédito'],
   f_patrimonio: ['Investimentos, holding e herança', 'assessoria de investimentos, holding e sucessão familiar.', 'Investimento e herança'],
   f_fundos: ['Fundos exclusivos', 'fundo próprio para patrimônio acima de R$ 5 milhões.', 'Fundos exclusivos'],
-  f_exterior: ['Investimentos no exterior (Avenue)', 'conta em dólar, ações e ETFs americanos, com a parceira Avenue.', 'Investir no exterior'],
+  f_exterior: ['Investimentos no exterior', 'conta em dólar, ações e ETFs americanos, com corretora parceira.', 'Investir no exterior'],
   f_educacao: ['Turma de investimentos', '8 semanas para aprender a investir sozinho, com a metodologia do Aramis.', 'Aprender a investir'],
   f_consorcio: ['Consórcio', 'carta nova para imóvel ou carro, compra e venda de carta contemplada.', 'Consórcio'],
-  f_protecao: ['Seguros de vida, carro e residência', 'seguro de vida, auto e residencial, e previdência.', 'Seguro vida, auto, casa'],
+  f_vida: ['Seguro de vida', 'proteção da renda da família, doenças graves, invalidez e sucessão sem inventário.', 'Seguro de vida'],
+  f_protecao: ['Seguro auto, residencial e previdência', 'seguro do carro e da casa, e previdência privada.', 'Seguro auto, casa, prev.'],
+  f_carros: ['Compra e venda de carros', 'comprar, vender ou trocar o seu carro, com avaliação e financiamento.', 'Carros: comprar/vender'],
   f_construtora: ['Construtoras', 'crédito, estruturação e venda de empreendimentos.', 'Sou construtora'],
-  f_ia: ['Inteligência artificial (VerticIA)', 'atendimento automático, marketing e processos com IA.', 'IA para empresas'],
+  f_ia: ['Inteligência artificial para empresas', 'atendimento automático, marketing e processos com IA.', 'IA para empresas'],
   f_saude: ['Plano de saúde para empresas', 'comparação de operadoras, rede, preço e portabilidade.', 'Plano de saúde empresa'],
-  f_filhos: ['Jornada do Saber', 'jogo de aprendizagem infantil. Cadastro de R$ 20, acesso para sempre.', 'Jornada do Saber'],
-  f_castro: ['Castro In Foco', 'transmissão e narração ao vivo de jogos e campeonatos.', 'Transmissão de jogos'],
-  f_moveis: ['Móveis planejados (LA CASA | Italínea)', 'projeto de móveis planejados com a parceira LA CASA | Italínea: comece a pagar em 120 dias e garanta um benefício exclusivo em projetos acima de R$ 35.000.', 'Móveis planejados'],
+  f_moveis: ['Móveis planejados', 'projeto com parceira: comece a pagar em 120 dias e ganhe um benefício exclusivo acima de R$ 35.000.', 'Móveis planejados'],
+  f_conserto: ['Conserto de eletrodomésticos', 'máquina de lavar, televisor, micro-ondas e outros aparelhos.', 'Conserto de aparelhos'],
+  f_eventos: ['Eventos', 'segurança e comida para 15 anos, casamentos e empresas: pizza, sushi, hambúrguer ou churrasco.', 'Eventos e festas'],
+  f_filhos: ['Jornada do Saber', 'um jeito único de ensinar os seus filhos: violão, teclado, idiomas, matemática, leitura e muito mais.', 'Jornada do Saber'],
+  f_castro: ['Transmissão de jogos', 'transmissão e narração ao vivo de jogos e campeonatos.', 'Transmissão de jogos'],
 };
 const FRENTES = Object.fromEntries(Object.entries(FRENTES_INFO).map(([k, v]) => [k, v[0]]));
 const SLOTS = { manha: ['08:00', '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30'], tarde: ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30'], noite: ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'] };
 const linhaFrente = k => '*' + FRENTES_INFO[k][0] + '*: ' + FRENTES_INFO[k][1];
-const minuscula = k => ['f_castro', 'f_filhos'].includes(k) ? FRENTES[k] : FRENTES[k].charAt(0).toLowerCase() + FRENTES[k].slice(1);
+const minuscula = k => ['f_filhos'].includes(k) ? FRENTES[k] : FRENTES[k].charAt(0).toLowerCase() + FRENTES[k].slice(1);
 const frentesParaIncluir = () => Object.keys(FRENTES_INFO).filter(k => k !== lead.frente && !(lead.ficha.frentes_extra || []).includes(k) && !(k === 'imoveis' && ['comprar', 'vender_comprar', 'vender', 'alugar_prop', 'alugar_morar'].includes(lead.objetivo)));
 const temImovelAnuncio = () => lead.origem === 'anuncio' && lead.ficha._frente_anuncio === 'imoveis' && lead.anuncio && lead.ficha.anuncio_imovel !== 'outro';
 // valor anunciado do imóvel do anúncio (em reais) e formatação em R$
@@ -76,12 +93,18 @@ function precoAnuncio() {
 const reais = v => 'R$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const valorOferta = pct => { const p = precoAnuncio(); return p ? Math.round(p * (1 - pct / 100) / 1000) * 1000 : null; };
 // a lista do WhatsApp aceita 10 linhas: quando passa, saem primeiro fundos exclusivos, depois Castro In Foco e Jornada do Saber (salvo as que o cliente já conversou)
-const ate10 = (keys, manter = []) => { const k = keys.slice(); for (const sai of ['f_fundos', 'f_castro', 'f_filhos', 'f_saude', 'f_construtora']) { if (k.length <= 10) break; if (!manter.includes(sai) && k.includes(sai)) k.splice(k.indexOf(sai), 1); } return k.slice(0, 10); };
+// listas com mais de 10 opções são paginadas em perguntar() (9 por página + "Ver mais")
+const ate10 = (keys) => keys.slice();
 const opcaoFrente = k => [k, FRENTES_INFO[k][2], FRENTES_INFO[k][1]];
 // Qual frente o anúncio anuncia. Jeito mais seguro: pôr no link do anúncio ?frente=empresas (ou imoveis, investir, seguro, construtora, ia, saude, filhos, jogos, credito).
 // Sem o código, o robô lê o título e o texto do anúncio. A ordem importa: do mais específico para o mais geral.
-const CODIGO_FRENTE = { imoveis: 'imoveis', empresas: 'f_empresas', credito: 'f_credito_analise', investir: 'f_patrimonio', fundos: 'f_fundos', seguro: 'f_protecao', construtora: 'f_construtora', ia: 'f_ia', saude: 'f_saude', filhos: 'f_filhos', jogos: 'f_castro', consorcio: 'f_consorcio', exterior: 'f_exterior', turma: 'f_educacao', moveis: 'f_moveis' };
+const CODIGO_FRENTE = { alavancagem: 'f_alavancagem', vida: 'f_vida', carros: 'f_carros', conserto: 'f_conserto', eventos: 'f_eventos', imoveis: 'imoveis', empresas: 'f_empresas', credito: 'f_credito_analise', investir: 'f_patrimonio', fundos: 'f_fundos', seguro: 'f_protecao', construtora: 'f_construtora', ia: 'f_ia', saude: 'f_saude', filhos: 'f_filhos', jogos: 'f_castro', consorcio: 'f_consorcio', exterior: 'f_exterior', turma: 'f_educacao', moveis: 'f_moveis' };
 const PALAVRAS_FRENTE = [
+  ['f_alavancagem', ['alavancagem', 'escada patrimonial']],
+  ['f_eventos', ['evento', 'buffet', 'casamento', '15 anos', 'quinze anos', 'festa', 'seguranca para']],
+  ['f_conserto', ['conserto', 'assistencia tecnica', 'maquina de lavar', 'lava e seca', 'micro-ondas', 'microondas', 'televisor', 'eletrodomestic']],
+  ['f_carros', ['compra e venda de carro', 'seminovo', 'troca de carro', 'vender seu carro', 'vender o seu carro', 'comprar carro', 'carros']],
+  ['f_vida', ['seguro de vida']],
   ['f_moveis', ['planejad', 'italinea', 'la casa', 'marcenaria', 'moveis sob medida']],
   ['f_educacao', ['turma', 'aprender a investir', 'curso', 'educacao financeira', 'metodologia']],
   ['f_ia', ['inteligencia artificial', 'verticia', 'automacao', 'chatbot']],
@@ -379,16 +402,21 @@ const ABERTURA = {
   f_consorcio: ['No consórcio não há juros: você paga a carta em parcelas e usa o crédito quando é contemplado, por sorteio ou por lance. Para quem tem pressa, existe a carta já contemplada.', 'o valor de carta e a parcela que cabem no seu bolso, ou a avaliação da sua carta contemplada', 'chave'],
   f_patrimonio: ['Investimento certo é o que respeita o seu prazo e a volatilidade que você aceita. O Aramis começa pelo seu objetivo e pelo seu perfil, não pelo produto.', 'o seu perfil de investidor na hora e a pauta da conversa com o Aramis, com a estrutura indicada para o seu patrimônio', 'decisao'],
   f_fundos: ['O fundo exclusivo reúne o patrimônio da família num veículo próprio, com gestão profissional, governança e eficiência na sucessão. É indicado a partir de R$ 5 milhões.', 'a resposta se o seu patrimônio já justifica um fundo exclusivo e, se ainda não, qual estrutura faz mais sentido agora', 'decisao'],
-  f_exterior: ['Investir fora do Brasil tira parte do patrimônio da volatilidade do real e da economia daqui. Com a parceira Avenue, você tem conta em dólar, ações, ETFs e renda em dólar.', 'a indicação de quanto faz sentido levar para fora e por qual caminho, de acordo com o seu perfil', 'decisao'],
+  f_exterior: ['Investir fora do Brasil tira parte do patrimônio da volatilidade do real e da economia daqui. Com a corretora parceira, você tem conta em dólar, ações, ETFs e renda em dólar.', 'a indicação de quanto faz sentido levar para fora e por qual caminho, de acordo com o seu perfil', 'decisao'],
   f_protecao: ['Seguro bom é o que paga quando você precisa e não pesa no mês. O Aramis compara coberturas e preço, inclusive do seguro que você já tem.', 'o comparativo de cobertura e preço para o seu caso', 'decisao'],
   f_saude: ['O plano de saúde por CNPJ, inclusive para MEI e família, costuma custar menos que o individual. O Aramis compara operadoras, rede de hospitais, reajuste e carência.', 'o comparativo das operadoras para o número de vidas da sua empresa', 'decisao'],
   f_construtora: ['Crédito para a obra, venda das unidades e estrutura para captar investidores: o Aramis cuida das três frentes que decidem se um empreendimento dá retorno.', 'o caminho de crédito e de venda indicado para o estágio do seu empreendimento', 'decisao'],
   f_ia: ['A inteligência artificial atende os seus clientes 24 horas, qualifica os contatos e faz o follow-up que a equipe não consegue fazer. A solução é desenhada para o seu nicho.', 'o mapa de onde a IA dá retorno primeiro na sua empresa e como fica a solução para o seu ramo', 'decisao'],
   f_empresas: ['Vender ou comprar uma empresa exige preço justo e sigilo. O nome da empresa só é revelado a compradores com capacidade comprovada e depois de um acordo de confidencialidade.', 'a faixa de valor e os próximos passos da negociação, com sigilo', 'decisao'],
   f_educacao: ['A turma tem 8 semanas, com aulas ao vivo, para você aprender a investir sozinho com a metodologia do Aramis. O investimento é de R$ 1.000, à vista ou parcelado no cartão.', 'a indicação se a turma é para o seu nível e as datas da próxima', 'decisao'],
-  f_filhos: ['A Jornada do Saber é um jogo de aprendizagem para crianças. O cadastro custa R$ 20 e o acesso é para sempre.', 'o link de cadastro e a indicação para a idade da criança', null],
-  f_moveis: ['Com a parceira LA CASA | Italínea, você projeta os móveis planejados do seu imóvel e começa a pagar só em 120 dias. Na venda futura, você fecha agora e a entrega fica para quando o imóvel estiver pronto. Projetos acima de R$ 35.000 ganham um benefício exclusivo, que o Aramis apresenta na conversa.', 'o caminho do seu projeto: ambientes, prazo de entrega e condição de pagamento', 'chave'],
-  f_castro: ['A Castro In Foco transmite e narra ao vivo jogos e campeonatos, com imagem e narração profissional.', 'a proposta de transmissão para o seu jogo ou campeonato', null],
+  f_filhos: ['A Jornada do Saber é um jeito único de ensinar os seus filhos: violão, teclado, idiomas, matemática, leitura, xadrez e muito mais, no ritmo de cada criança e com você junto.', 'o caminho indicado para a idade e o interesse de cada criança', null],
+  f_vida: ['Seguro de vida bom é o que mantém a renda da família se você faltar ou não puder trabalhar, e não pesa no mês. Ele também deixa dinheiro livre para a família na hora do inventário. O Aramis compara coberturas e preço, inclusive do seguro que você já tem.', 'o comparativo de cobertura e preço para a sua família', 'decisao'],
+  f_alavancagem: ['Alavancagem patrimonial com imóveis: em vez de pagar aluguel, você compra um imóvel abaixo do valor de mercado com financiamento, mora nele com a parcela no lugar do aluguel e, quando fizer sentido, revende pelo valor de mercado, quita o banco e usa a diferença para subir de imóvel. Cada degrau só começa depois que a conta fecha: preço de compra, custos de ITBI, cartório e financiamento, prazo de venda e impostos.', 'a conta do primeiro degrau da sua escada: quanto o banco te empresta e qual imóvel faz sentido', 'chave'],
+  f_carros: ['Comprar ou vender carro sem perder dinheiro exige preço justo e segurança no pagamento. O Aramis avalia o carro, busca as opções e cuida do financiamento ou do consórcio.', 'a avaliação e o caminho para a sua compra, venda ou troca', 'decisao'],
+  f_conserto: ['Conserto de máquina de lavar, lava e seca, televisor, micro-ondas e outros eletrodomésticos, com técnico parceiro de confiança e orçamento antes de qualquer serviço.', 'o orçamento e o melhor horário para o técnico', null],
+  f_eventos: ['Para 15 anos, casamentos e eventos de empresa: equipe de segurança e comida para os convidados, com pizza, sushi, hambúrguer ou churrasco. Tudo com parceiros de confiança e orçamento sob medida.', 'o orçamento para o seu evento', null],
+  f_moveis: ['Com a parceira de móveis planejados, você projeta os móveis planejados do seu imóvel e começa a pagar só em 120 dias. Na venda futura, você fecha agora e a entrega fica para quando o imóvel estiver pronto. Projetos acima de R$ 35.000 ganham um benefício exclusivo, que o Aramis apresenta na conversa.', 'o caminho do seu projeto: ambientes, prazo de entrega e condição de pagamento', 'chave'],
+  f_castro: ['A equipe parceira transmite e narra ao vivo jogos e campeonatos, com imagem e narração profissional.', 'a proposta de transmissão para o seu jogo ou campeonato', null],
 };
 const SLOGAN = { chave: 'Primeiro a conta, depois a chave.', decisao: 'Primeiro a conta, depois a decisão.' };
 const textoAnuncio = () => [lead.anuncio && lead.anuncio.headline, lead.anuncio && lead.anuncio.body, lead.anuncio && lead.anuncio.source_url, msg.texto].filter(Boolean).join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -396,6 +424,7 @@ function chaveAbertura(k) { return k === 'f_credito_analise' && /fgts|saque.aniv
 function nPerguntas(k) {
   const fl = { f_patrimonio: 'patrimonio', f_fundos: 'patrimonio', f_empresas: 'empresas', f_castro: 'castro' }[k];
   if (fl) return FILA[fl].length + 1;
+  if (k === 'f_alavancagem') return FILA.comprar.length;
   const base = k === 'f_fgts' ? 3 : (FILA[k] || []).length;
   return base + 4 + (['f_filhos'].includes(k) ? 0 : 3);
 }
@@ -407,7 +436,7 @@ function textoFrente(k) {
 // mensagem 1 do follow-up de cada frente (modelo para aprovação na Meta: {{1}} = primeiro nome)
 function fuTexto(k, nome) {
   const n1 = nome || '{{1}}';
-  if (k === 'imoveis') return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, consultor imobiliário da Urban Company.\n\nVocê se interessou pelo nosso anúncio de imóveis, e o Aramis tentou falar com você por telefone nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\nAntes de qualquer visita, o Aramis faz a conta com você: quanto você pode financiar, se o FGTS entra na entrada e se o seu imóvel atual pode fazer parte do pagamento.\n\nVocê escolhe por onde começar:';
+  if (k === 'imoveis') return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, consultor imobiliário.\n\nVocê se interessou pelo nosso anúncio de imóveis, e o Aramis tentou falar com você por telefone nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\nAntes de qualquer visita, o Aramis faz a conta com você: quanto você pode financiar, se o FGTS entra na entrada e se o seu imóvel atual pode fazer parte do pagamento.\n\nVocê escolhe por onde começar:';
   const ck = chaveAbertura(k), a = ABERTURA[ck]; if (!a) return null;
   const assunto = ck === 'f_fgts' ? 'antecipação do FGTS' : minuscula(k).replace(/ \(.*\)$/, '');
   return 'Oi, ' + n1 + '. Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer. Você demonstrou interesse em ' + assunto + ', e o Aramis tentou falar com você nos últimos dias. Como a rotina nem sempre permite atender, deixo aqui o caminho mais rápido.\n\n' + a[0] + '\n\nSão cerca de ' + nPerguntas(ck) + ' perguntas, tocando nas opções. No fim, você recebe ' + a[1] + '.';
@@ -422,7 +451,7 @@ const nichoIA = () => NICHOS_IA[lead.ficha.ia_empresa] || NICHOS_IA.outro;
 
 const Q = {
   objetivo_anuncio: { e: 1, t: 'l', p: () => 'Você chegou pelo anúncio' + (lead.anuncio && lead.anuncio.headline ? ' "' + lead.anuncio.headline + '"' : '') + '. O que você quer fazer?', r: 'Escolher', o: [['comprar', 'Comprar'], ['vender_comprar', 'Vender o meu e comprar'], ['alugar_morar', 'Alugar para morar'], ['outros', 'Outro objetivo'], ['falar', 'Falar com o Aramis']] },
-  objetivo: { e: 1, t: 'l', p: 'Para eu te ajudar do jeito certo: o que você quer fazer?', r: 'Escolher', o: [['comprar', 'Comprar um imóvel'], ['vender_comprar', 'Vender o meu e comprar'], ['vender', 'Vender meu imóvel'], ['alugar_prop', 'Alugar meu imóvel'], ['alugar_morar', 'Alugar para morar'], ['empresas', 'Empresa: comprar/vender'], ['outros', 'Outros objetivos'], ['falar', 'Falar com o Aramis']] },
+  objetivo: { e: 1, t: 'l', p: 'Para eu te ajudar do jeito certo: o que você quer fazer?', r: 'Escolher', o: [['comprar', 'Comprar um imóvel'], ['alavancagem', 'Alavancagem com imóvel', 'sair do aluguel e subir de imóvel com financiamento'], ['vender_comprar', 'Vender o meu e comprar'], ['vender', 'Vender meu imóvel'], ['alugar_prop', 'Alugar meu imóvel'], ['alugar_morar', 'Alugar para morar'], ['empresas', 'Empresa: comprar/vender'], ['outros', 'Outros objetivos', 'seguros, crédito, carros, eventos e mais'], ['falar', 'Falar com o Aramis']] },
   objetivo_frente: { e: 0, t: 'l', p: () => (lead.origem === 'site' ? 'Você veio pelo site para falar de ' : 'Você chegou pelo anúncio de ') + minuscula(lead.frente) + '. Quer seguir com esse assunto ou com outro?', r: 'Escolher', o: () => [['frente_anuncio', lead.origem === 'site' ? 'Sobre esse assunto' : 'Sobre o anúncio', FRENTES[lead.frente]], ['comprar', 'Comprar um imóvel'], ['vender', 'Vender meu imóvel'], ['alugar_morar', 'Alugar para morar'], ['empresas', 'Empresa: comprar/vender'], ['outros', 'Outras frentes'], ['falar', 'Falar com o Aramis']].filter(o => !(o[0] === 'empresas' && lead.frente === 'f_empresas')) },
   outros: { e: 1, t: 'l', p: 'Qual destes é o seu objetivo?', r: 'Ver opções', o: () => ate10(Object.keys(FRENTES_INFO).filter(k => k !== 'imoveis'), [lead.frente]).map(opcaoFrente) },
   mais_frentes: { e: 0, t: 'b', p: () => (lead.ficha.frentes_extra || []).length
@@ -432,16 +461,18 @@ const Q = {
   mais_frentes_lista: { e: 0, t: 'l', p: 'Toque na frente que quer incluir. Embaixo de cada uma está o que ela faz.', r: 'Ver frentes', o: () => ate10(frentesParaIncluir().sort((a, b) => (b === 'f_moveis' && lead.frente === 'imoveis') - (a === 'f_moveis' && lead.frente === 'imoveis'))).map(opcaoFrente) },
   anuncio_imovel: { e: 2, t: 'b', p: 'É este imóvel do anúncio, quer ver parecidos, ou prefere outro imóvel? Se for outro, me conta o que procura e o Aramis separa até 10 opções de casas ou apartamentos para você.', o: [['este', 'Este imóvel'], ['parecidos', 'Este e parecidos'], ['outro', 'Quero ver outro']] },
   local: { e: 2, t: 'l', p: 'Onde você quer o imóvel?', r: 'Escolher cidade', o: CIDADES },
-  bairros: { e: 2, t: 'l', p: () => (lead.ficha._bairros || []).length ? 'Qual outra região de ' + lead.ficha.local + '?' : 'Qual região de ' + lead.ficha.local + ' você prefere? Escolha uma; depois você pode incluir outras.', r: 'Escolher bairro', o: () => (CONFIG.bairros[lead.ficha.local] || []).filter(b => !(lead.ficha._bairros || []).includes(b)).map(b => [b, b]).concat((lead.ficha._bairros || []).length ? [] : [['Tanto faz', 'Tanto faz / vários']]) },
+  local_sc: { e: 2, t: 'l', p: 'Em qual cidade de Santa Catarina?', r: 'Escolher cidade', o: CIDADES_SC },
+  local_txt: { e: 2, t: 't', p: () => lead.ficha.local === 'Outro estado' ? 'Qual cidade e estado? Por exemplo: Curitiba, PR' : 'Qual cidade?' },
+  bairro_txt: { e: 2, t: 't', p: () => 'Escreva o bairro' + (lead.ficha.local && CONFIG.bairros[lead.ficha.local] ? ' de ' + lead.ficha.local : '') + ' que você quer. Se forem vários, separe por vírgula.' },
+  bairros: { e: 2, t: 'l', p: () => (lead.ficha._bairros || []).length ? 'Qual outra região de ' + lead.ficha.local + '?' : 'Qual região de ' + lead.ficha.local + ' você prefere? Escolha uma; depois você pode incluir outras.', r: 'Escolher bairro', o: () => [['__escrever', '✍️ Escrever o bairro', 'se não estiver na lista']].concat((lead.ficha._bairros || []).length ? [] : [['Tanto faz', 'Tanto faz / vários']], (CONFIG.bairros[lead.ficha.local] || []).filter(b => !(lead.ficha._bairros || []).includes(b)).map(b => [b, b])) },
   bairros_mais: { e: 2, t: 'b', p: () => 'Anotado: ' + lead.ficha._bairros.join(', ') + '. Quer incluir outra região?', o: [['sim', 'Incluir outra'], ['nao', 'É só isso']] },
   tipo: { e: 2, t: 'l', p: 'Qual tipo de imóvel?', r: 'Escolher', o: [['Apartamento', 'Apartamento'], ['Casa', 'Casa'], ['Casa em condomínio', 'Casa em condomínio'], ['Cobertura', 'Cobertura'], ['Casa ou apartamento', 'Tanto faz: casa ou apto'], ['Sala comercial', 'Sala comercial'], ['Terreno', 'Terreno']] },
   dorms: { e: 2, t: 'b', p: 'Quantos dormitórios?', o: [['1', '1 dormitório'], ['2', '2 dormitórios'], ['3+', '3 ou mais']] },
   vagas: { e: 2, t: 'b', p: 'Quantas vagas de garagem?', o: [['0', 'Sem vaga'], ['1', '1 vaga'], ['2+', '2 ou mais']] },
-  extras: { e: 2, t: 'l', p: () => (lead.ficha._extras || []).length ? 'Qual outra característica?' : 'O que o imóvel precisa ter? Escolha uma; depois você pode incluir mais.', r: 'Escolher', o: () => [['Sacada com churrasqueira', 'Sacada com churrasqueira'], ['Pátio', 'Pátio ou quintal'], ['Suíte', 'Suíte'], ['Piscina e lazer', 'Piscina e lazer'], ['Portaria 24 h', 'Portaria 24 h'], ['Elevador', 'Elevador'], ['Aceita pet', 'Aceita pet'], ['Perto de escola', 'Perto de escola'], ['Perto do trabalho', 'Perto do trabalho'], ['Nada específico', 'Nada específico']].filter(o => !(lead.ficha._extras || []).includes(o[0]) && !(o[0] === 'Nada específico' && (lead.ficha._extras || []).length)) },
-  extras_mais: { e: 2, t: 'b', p: () => 'Anotado: ' + lead.ficha._extras.join(', ').toLowerCase() + '. Quer incluir mais alguma característica?', o: [['sim', 'Incluir mais'], ['nao', 'É só isso']] },
+  extras: { e: 2, t: 't', p: () => 'O que o imóvel precisa ter? Pode escolher vários de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 3, 5\n\n' + EXTRAS.map((x, i) => (i + 1) + '. ' + x).join('\n'), b: [['nada', 'Nada específico']] },
   faixa: { e: 2, t: 'l', p: 'Qual faixa de valor?', r: 'Escolher', o: FAIXA_VALOR },
   pronto: { e: 2, t: 'b', p: 'Você busca…', o: [['Pronto', 'Pronto para morar'], ['Na planta', 'Na planta'], ['Comparar', 'Comparar os dois']] },
-  uso: { e: 2, t: 'b', p: 'O imóvel é para quê?', o: [['Morar', 'Morar'], ['Investir', 'Investir']] },
+  uso: { e: 2, t: 'b', p: 'O imóvel é para quê?\n\n*Alavancar patrimônio* é a estratégia de comprar abaixo do valor de mercado com financiamento, morar e revender para subir de imóvel.', o: [['Morar', 'Morar'], ['Investir', 'Investir'], ['Alavancagem', 'Alavancar patrimônio']] },
   prazo: { e: 2, t: 'b', p: 'Em quanto tempo pretende comprar?', o: [['3m', 'Até 3 meses'], ['3a12m', 'De 3 a 12 meses'], ['pesquisando', 'Estou pesquisando']] },
   procura: { e: 2, t: 'b', p: 'Há quanto tempo você está procurando?', o: [['agora', 'Comecei agora'], ['ate6m', 'Até 6 meses'], ['6m+', 'Mais de 6 meses']] },
   moradia: { e: 3, t: 'b', p: 'Hoje você mora…', o: [['aluguel', 'De aluguel'], ['proprio', 'Em imóvel próprio'], ['familia', 'Com a família']] },
@@ -502,7 +533,7 @@ const Q = {
   v_fotos: { e: 2, t: 'b', p: 'Se tiver fotos do imóvel à mão, pode mandar agora. Senão, elas são feitas na visita de avaliação.', o: [['enviar', 'Vou enviar fotos'], ['depois', 'Fotos na visita']] },
   v_outra: { e: 2, l: 'Em outra imobiliária', t: 'b', p: 'O imóvel já está anunciado em alguma imobiliária?', o: [['nao', 'Não'], ['sim', 'Sim']] },
   v_valor: { e: 4, l: 'Valor pretendido', t: 'l', p: () => 'Por quanto você quer ' + (lead.ficha.modo_imovel === 'alugar' ? 'alugar (por mês)' : 'vender') + '?', r: 'Escolher', o: () => lead.ficha.modo_imovel === 'alugar' ? [['Até R$ 1.500', 'Até R$ 1.500'], ['R$ 1.500 a 2.500', 'R$ 1.500 a 2.500'], ['R$ 2.500 a 4.000', 'R$ 2.500 a 4.000'], ['Acima de R$ 4.000', 'Acima de R$ 4.000'], ['Quero avaliação', 'Quero a avaliação']] : FAIXA_VALOR.map(([a, b]) => [b, b]).concat([['Quero avaliação', 'Quero a avaliação']]) },
-  v_exclusividade: { e: 4, t: 'b', p: 'Você pode escolher como quer vender.\n\nCom exclusividade, o Aramis investe no seu imóvel. A VerticIA, parceira de inteligência artificial, monta o plano de marketing: fotos e vídeo profissionais, anúncios pagos para compradores da sua região, atendimento 24 horas que filtra quem tem crédito antes de visitar e um relatório toda semana com visualizações, contatos e visitas. O prazo é de 90 dias.\n\nSem exclusividade, o imóvel entra nos portais, sem anúncio pago nem relatório.', o: [['com', 'Com exclusividade'], ['sem', 'Sem exclusividade'], ['entender', 'Entender melhor']] },
+  v_exclusividade: { e: 4, t: 'b', p: 'Você pode escolher como quer vender.\n\nCom exclusividade, o Aramis investe no seu imóvel. Uma parceira de inteligência artificial monta o plano de marketing: fotos e vídeo profissionais, anúncios pagos para compradores da sua região, atendimento 24 horas que filtra quem tem crédito antes de visitar e um relatório toda semana com visualizações, contatos e visitas. O prazo é de 90 dias.\n\nSem exclusividade, o imóvel entra nos portais, sem anúncio pago nem relatório.', o: [['com', 'Com exclusividade'], ['sem', 'Sem exclusividade'], ['entender', 'Entender melhor']] },
   v_autorizacao: { e: 4, t: 'b', p: () => 'Para agilizar, o Aramis já deixa pronta a autorização de ' + (lead.ficha.modo_imovel === 'alugar' ? 'locação' : 'venda') + '. Ela serve para que, assim que fizermos as fotos e a avaliação, o seu imóvel entre no ar no mesmo dia. O valor e as condições você confirma com ele na visita.', o: [['sim', 'Pode preparar'], ['nao', 'Ver na visita']] },
   v_vitrine: { e: 4, t: 'b', p: 'Quer entrar na Vitrine de Proprietários do Aramis? É um canal onde só ele publica: compradores procurando imóvel e oportunidades de troca. Ninguém vê o seu número.', o: [['sim', 'Quero entrar'], ['nao', 'Agora não']] },
 
@@ -515,7 +546,7 @@ const Q = {
   k_canal: { e: 0, t: 'b', p: 'Como você prefere falar com o Aramis?', o: () => contextoImovel() ? [['visita', 'Na visita ao imóvel'], ['reuniao', 'Agendar reunião'], ['ligacao', 'Agendar ligação']] : [['reuniao', 'Agendar reunião'], ['ligacao', 'Agendar ligação'], ['whatsapp', 'Pelo WhatsApp']] },
   lig_faixa: { e: 0, t: 'l', p: () => 'Qual o melhor horário para ' + (lead.ficha.k_canal === 'whatsapp' ? 'o Aramis te chamar no WhatsApp' : 'o Aramis te ligar') + '?', r: 'Escolher horário', o: FAIXA_LIGACAO },
   // Castro In Foco
-  c_tipo: { e: 0, l: 'Precisa de', t: 'b', p: 'A Castro In Foco transmite e narra ao vivo jogos e campeonatos, com imagem e narração profissional. O que você precisa?', o: [['jogo', 'Transmitir um jogo'], ['campeonato', 'Campeonato inteiro'], ['patrocinio', 'Patrocinar']] },
+  c_tipo: { e: 0, l: 'Precisa de', t: 'b', p: 'A equipe parceira transmite e narra ao vivo jogos e campeonatos, com imagem e narração profissional. O que você precisa?', o: [['jogo', 'Transmitir um jogo'], ['campeonato', 'Campeonato inteiro'], ['patrocinio', 'Patrocinar']] },
   c_quando: { e: 0, l: 'Quando', t: 'b', p: 'Para quando?', o: [['Este mês', 'Este mês'], ['Próximo mês', 'Próximo mês'], ['Data a definir', 'Data a definir']] },
   c_modalidade: { e: 0, l: 'Modalidade', t: 'l', p: 'Qual a modalidade?', r: 'Escolher', o: [['Futebol 7', 'Futebol 7'], ['Futebol de campo', 'Futebol de campo'], ['Futsal', 'Futsal'], ['Vôlei', 'Vôlei'], ['Outro esporte', 'Outro esporte']] },
   // investimentos e fundos exclusivos
@@ -536,7 +567,7 @@ const Q = {
   co_precisa: { e: 0, l: 'Necessidade', t: 'l', p: 'Do que a construtora precisa agora?', r: 'Escolher', o: [['Crédito para a obra', 'Crédito para a obra', 'plano empresário, SFH ou crédito estruturado'], ['Vender as unidades', 'Vender as unidades', 'corretores, anúncios e atendimento com IA'], ['Estruturar SPE ou fundo', 'Estruturar SPE ou fundo', 'captar investidores para o empreendimento'], ['Tudo isso', 'Tudo isso']] },
   co_estagio: { e: 0, l: 'Estágio', t: 'b', p: 'Em que estágio está o empreendimento?', o: [['Terreno ou projeto', 'Terreno ou projeto'], ['Em obra', 'Em obra'], ['Pronto', 'Pronto']] },
   co_vgv: { e: 0, l: 'VGV', t: 'l', p: 'Qual o VGV aproximado?', r: 'Escolher', o: [['Até R$ 10 mi', 'Até R$ 10 mi'], ['R$ 10 a 50 mi', 'R$ 10 a 50 mi'], ['R$ 50 a 150 mi', 'R$ 50 a 150 mi'], ['Acima de R$ 150 mi', 'Acima de R$ 150 mi']] },
-  ia_empresa: { e: 0, l: 'Nicho', t: 'l', p: 'A VerticIA, parceira do Aramis, coloca inteligência artificial para trabalhar em empresas de qualquer nicho: atende, qualifica, faz o follow-up e automatiza processos, com mensalidade. A solução é desenhada para o seu ramo. Qual é o nicho da sua empresa?', r: 'Escolher nicho', o: Object.entries(NICHOS_IA).map(([k, v]) => [k, v[0], v[1]]) },
+  ia_empresa: { e: 0, l: 'Nicho', t: 'l', p: 'Com uma parceira especializada, o Aramis coloca inteligência artificial para trabalhar em empresas de qualquer nicho: atende, qualifica, faz o follow-up e automatiza processos, com mensalidade. A solução é desenhada para o seu ramo. Qual é o nicho da sua empresa?', r: 'Escolher nicho', o: Object.entries(NICHOS_IA).map(([k, v]) => [k, v[0], v[1]]) },
   ia_solucao: { e: 0, l: 'Quer a IA para', t: 'l', p: () => 'Em ' + nichoIA()[1] + ', ' + nichoIA()[2] + '. Por onde você quer começar?', r: 'Escolher', o: () => nichoIA()[3].map(x => [x, x]).concat([['Outra necessidade', 'Outra necessidade'], ['Ver na reunião', 'Ver opções na reunião']]) },
   ia_porte: { e: 0, l: 'Equipe', t: 'b', p: 'Quantas pessoas trabalham na empresa?', o: [['Até 10', 'Até 10'], ['11 a 50', '11 a 50'], ['Mais de 50', 'Mais de 50']] },
   ia_hoje: { e: 0, l: 'Processo hoje', t: 'l', p: 'Como esse processo funciona hoje?', r: 'Escolher', o: [['Atendimento manual', 'Atendimento manual', 'WhatsApp e redes respondidos à mão'], ['Leads sem sequência', 'Leads sem sequência', 'os contatos chegam e ninguém dá sequência'], ['Planilhas e retrabalho', 'Planilhas e retrabalho'], ['Sistema sem uso', 'Sistema que ninguém usa', 'existe sistema, mas ninguém alimenta'], ['Equipe sobrecarregada', 'Equipe sobrecarregada', 'muita tarefa repetida'], ['Não sei descrever', 'Não sei descrever']] },
@@ -545,9 +576,27 @@ const Q = {
   sa_vidas: { e: 0, l: 'Vidas', t: 'l', p: 'Para quantas pessoas é o plano?', r: 'Escolher', o: [['Só a minha família', 'Só a minha família', 'plano por CNPJ ou MEI'], ['2 a 29 vidas', '2 a 29 vidas'], ['30 a 99 vidas', '30 a 99 vidas'], ['100 vidas ou mais', '100 vidas ou mais']] },
   sa_atual: { e: 0, l: 'Plano atual', t: 'b', p: 'Vocês já têm plano de saúde?', o: [['Não temos', 'Não temos'], ['Temos, quero comparar', 'Temos, comparar'], ['Temos, quero trocar', 'Temos, quero trocar']] },
   sa_motivo: { e: 0, l: 'Motivo', t: 'b', p: 'O que mais pesa hoje?', o: [['Preço e reajuste', 'Preço e reajuste'], ['Rede e hospitais', 'Rede e hospitais'], ['Primeiro plano', 'Primeiro plano']] },
-  fi_quantos: { e: 0, l: 'Crianças', t: 'b', p: 'A Jornada do Saber é um jogo de aprendizagem para crianças. O cadastro custa R$ 20 e o acesso é para sempre. Quantas crianças vão jogar?', o: [['1', '1 criança'], ['2', '2 crianças'], ['3+', '3 ou mais']] },
-  fi_acao: { e: 0, l: 'Quer', t: 'b', p: 'Como prefere seguir?', o: [['Cadastrar agora', 'Quero cadastrar'], ['Conhecer antes', 'Conhecer antes'], ['Tirar dúvidas', 'Tirar dúvidas']] },
+  fi_quantos: { e: 0, l: 'Crianças', t: 'b', p: 'A Jornada do Saber é um jeito único de ensinar os seus filhos: violão, teclado, idiomas, matemática, leitura e muito mais. Quantas crianças vão participar?', o: [['1', '1 criança'], ['2', '2 crianças'], ['3+', '3 ou mais']] },
+  fi_aprender: { e: 0, l: 'Quer ensinar', t: 'l', p: 'O que você mais quer ensinar aos seus filhos?', r: 'Escolher', o: [['Violão', 'Violão'], ['Teclado', 'Teclado'], ['Idiomas', 'Idiomas', 'inglês e outros'], ['Matemática', 'Matemática'], ['Leitura e escrita', 'Leitura e escrita'], ['Xadrez', 'Xadrez'], ['Tudo um pouco', 'Tudo um pouco']] },
+  fi_acao: { e: 0, l: 'Quer', t: 'b', p: 'Como prefere seguir?', o: [['Cadastrar agora', 'Quero começar'], ['Conhecer antes', 'Conhecer antes'], ['Tirar dúvidas', 'Tirar dúvidas']] },
   fi_idades: { e: 0, l: 'Idade das crianças', t: 'l', p: 'Qual a idade das crianças?', r: 'Escolher', o: [['0 a 3 anos', '0 a 3 anos'], ['4 a 7 anos', '4 a 7 anos'], ['8 a 12 anos', '8 a 12 anos'], ['13 anos ou mais', '13 anos ou mais'], ['Idades variadas', 'Idades variadas']] },
+  // compra e venda de carros
+  car_lado: { e: 0, l: 'Carro', t: 'b', p: 'Sobre carros, você quer…', o: [['Comprar', 'Comprar um carro'], ['Vender', 'Vender o meu carro'], ['Trocar', 'Trocar de carro']] },
+  car_modelo: { e: 0, l: 'Modelo', t: 't', p: () => lead.ficha.car_lado === 'Comprar' ? 'Qual carro você procura? Marca, modelo e ano, do seu jeito. Por exemplo: Corolla 2020 ou SUV até 2022.' : 'Qual é o seu carro? Marca, modelo, ano e quilometragem. Por exemplo: Onix 2019, 60 mil km.', b: [['depois', 'Explico na conversa']] },
+  car_valor: { e: 0, l: 'Faixa de valor', t: 'l', p: () => lead.ficha.car_lado === 'Vender' ? 'Por quanto você quer vender, mais ou menos?' : 'Quanto quer investir no carro?', r: 'Escolher', o: [['Até R$ 50 mil', 'Até R$ 50 mil'], ['R$ 50 a 100 mil', 'R$ 50 a 100 mil'], ['R$ 100 a 200 mil', 'R$ 100 a 200 mil'], ['Acima de R$ 200 mil', 'Acima de R$ 200 mil'], ['Quero avaliação', 'Quero uma avaliação']] },
+  car_pagamento: { e: 0, l: 'Pagamento', t: 'l', p: 'Como pretende pagar?', r: 'Escolher', o: [['À vista', 'À vista'], ['Financiamento', 'Financiamento'], ['Consórcio', 'Consórcio'], ['Carro na troca', 'Meu carro na troca'], ['Ainda não sei', 'Ainda não sei']] },
+  car_prazo: { e: 0, l: 'Prazo', t: 'b', p: 'Para quando?', o: [['Até 30 dias', 'Até 30 dias'], ['Até 3 meses', 'Até 3 meses'], ['Sem pressa', 'Sem pressa']] },
+  // conserto de eletrodomésticos
+  cz_aparelho: { e: 0, l: 'Aparelho', t: 'l', p: 'Qual aparelho precisa de conserto?', r: 'Escolher', o: [['Máquina de lavar', 'Máquina de lavar'], ['Lava e seca', 'Lava e seca'], ['Televisor', 'Televisor'], ['Micro-ondas', 'Micro-ondas'], ['Geladeira', 'Geladeira'], ['Fogão ou forno', 'Fogão ou forno'], ['Outro aparelho', 'Outro aparelho']] },
+  cz_problema: { e: 0, l: 'Problema', t: 't', p: 'O que está acontecendo com ele? Marca e modelo ajudam o técnico. Pode mandar foto ou áudio.', b: [['depois', 'Explico na conversa']] },
+  cz_onde: { e: 0, l: 'Atendimento', t: 'b', p: 'Como prefere o atendimento?', o: [['Na minha casa', 'Na minha casa'], ['Levo o aparelho', 'Levo o aparelho'], ['Tanto faz', 'Tanto faz']] },
+  cz_urgencia: { e: 0, l: 'Urgência', t: 'b', p: 'Qual a urgência?', o: [['Hoje ou amanhã', 'Hoje ou amanhã'], ['Nesta semana', 'Nesta semana'], ['Sem pressa', 'Sem pressa']] },
+  // eventos
+  ev_tipo: { e: 0, l: 'Evento', t: 'l', p: 'Que tipo de evento?', r: 'Escolher', o: [['Casamento', 'Casamento'], ['15 anos', '15 anos'], ['Aniversário', 'Aniversário'], ['Evento de empresa', 'Evento de empresa'], ['Formatura', 'Formatura'], ['Outro evento', 'Outro evento']] },
+  ev_precisa: { e: 0, l: 'Precisa de', t: 'b', p: 'Do que você precisa?', o: [['Comida', 'Comida'], ['Segurança', 'Segurança'], ['Comida e segurança', 'Os dois']] },
+  ev_comida: { e: 0, l: 'Cardápio', t: 'l', p: 'Qual cardápio?', r: 'Escolher', o: [['Pizza', 'Pizza'], ['Sushi', 'Sushi'], ['Hambúrguer', 'Hambúrguer'], ['Churrasco', 'Churrasco'], ['Mais de um', 'Mais de um'], ['Ainda não sei', 'Ainda não sei']] },
+  ev_pessoas: { e: 0, l: 'Convidados', t: 'l', p: 'Quantos convidados, mais ou menos?', r: 'Escolher', o: [['Até 50', 'Até 50'], ['50 a 100', '50 a 100'], ['100 a 200', '100 a 200'], ['Mais de 200', 'Mais de 200']] },
+  ev_data: { e: 0, l: 'Data', t: 'b', p: 'Para quando é o evento?', o: [['Até 3 meses', 'Em até 3 meses'], ['3 a 6 meses', 'De 3 a 6 meses'], ['Mais de 6 meses', 'Mais de 6 meses']] },
   // consórcio
   cs_objetivo: { e: 0, l: 'Consórcio', t: 'l', p: 'No consórcio você não paga juros: paga a carta em parcelas e recebe o crédito quando é contemplado, por sorteio ou por lance. O que você procura?', r: 'Escolher', o: [['Carta nova para imóvel', 'Carta para imóvel', 'carta nova, para comprar, construir ou reformar'], ['Carta nova para carro', 'Carta para carro', 'carta nova, para carro, moto ou caminhão'], ['Comprar carta contemplada', 'Comprar contemplada', 'crédito liberado, sem esperar sorteio ou lance'], ['Vender carta contemplada', 'Vender minha contemplada', 'receber pelo que já pagou, com ágio']] },
   cs_credito: { e: 0, l: 'Valor da carta', t: 'l', p: () => ({ 'Vender carta contemplada': 'Qual o valor do crédito da sua carta?', 'Comprar carta contemplada': 'De quanto crédito você precisa?' }[lead.ficha.cs_objetivo] || 'De quanto crédito você precisa?'), r: 'Escolher', o: () => (lead.ficha.cs_objetivo === 'Carta nova para carro' || lead.ficha.cs_bem === 'Veículo')
@@ -575,9 +624,9 @@ const Q = {
   pc_material: { e: 0, t: 'l', p: 'Como você prefere receber a proposta?', r: 'Escolher', o: [['D', 'Resumo de uma página', 'com a recomendação'], ['I', 'Áudio ou vídeo', 'explicando'], ['S', 'Explicação com calma', 'e tempo para pensar'], ['C', 'Relatório completo', 'planilha e detalhes']] },
   ex_objetivo: { e: 0, l: 'Objetivo no exterior', t: 'l', p: 'Investir no exterior tira parte do patrimônio da volatilidade do Brasil. O que você quer fazer?', r: 'Escolher', o: [['Dolarizar parte do patrimônio', 'Dolarizar o patrimônio', 'menos volatilidade do Brasil'], ['Ações e ETFs americanos', 'Ações e ETFs dos EUA'], ['Renda em dólar', 'Renda em dólar', 'dividendos, REITs e títulos americanos'], ['Proteção e sucessão fora', 'Proteção e sucessão', 'estrutura no exterior para a família']] },
   ex_valor: { e: 0, l: 'Valor para o exterior', t: 'l', p: 'Quanto você pensa em levar para o exterior?', r: 'Escolher', o: [['Até R$ 100 mil', 'Até R$ 100 mil'], ['R$ 100 a 500 mil', 'R$ 100 a 500 mil'], ['R$ 500 mil a 2 mi', 'R$ 500 mil a 2 mi'], ['Acima de R$ 2 mi', 'Acima de R$ 2 mi']] },
-  ex_conta: { e: 0, l: 'Conta no exterior', t: 'b', p: 'Você já tem conta de investimentos fora do Brasil?', o: [['Não tenho', 'Não tenho'], ['Tenho em outra', 'Tenho em outra'], ['Já tenho na Avenue', 'Já tenho na Avenue']] },
+  ex_conta: { e: 0, l: 'Conta no exterior', t: 'b', p: 'Você já tem conta de investimentos fora do Brasil?', o: [['Não tenho', 'Não tenho'], ['Tenho em outra', 'Tenho em outra'], ['Tenho, quero comparar', 'Tenho, quero comparar']] },
   // móveis planejados (parceira LA CASA | Italínea)
-  mv_ambientes: { e: 0, l: 'Ambientes', t: 'l', p: 'Com a parceira LA CASA | Italínea, você começa a pagar os móveis planejados só em 120 dias. Quais ambientes você quer planejar?', r: 'Escolher', o: [['Cozinha', 'Cozinha'], ['Dormitórios', 'Dormitórios'], ['Sala e home', 'Sala e home'], ['Banheiros', 'Banheiros'], ['Área gourmet', 'Área gourmet'], ['Escritório', 'Escritório'], ['Imóvel inteiro', 'Imóvel inteiro']] },
+  mv_ambientes: { e: 0, l: 'Ambientes', t: 'l', p: 'Com a parceira de móveis planejados, você começa a pagar só em 120 dias. Quais ambientes você quer planejar?', r: 'Escolher', o: [['Cozinha', 'Cozinha'], ['Dormitórios', 'Dormitórios'], ['Sala e home', 'Sala e home'], ['Banheiros', 'Banheiros'], ['Área gourmet', 'Área gourmet'], ['Escritório', 'Escritório'], ['Imóvel inteiro', 'Imóvel inteiro']] },
   mv_imovel: { e: 0, l: 'Imóvel', t: 'b', p: 'O imóvel onde os móveis vão ficar está…', o: [['Pronto', 'Pronto'], ['Na planta ou em obra', 'Na planta ou em obra'], ['Em reforma', 'Em reforma']] },
   mv_quando: { e: 0, l: 'Quando quer os móveis', t: 'b', p: 'Para quando você quer os móveis montados?', o: [['Até 3 meses', 'Até 3 meses'], ['De 3 a 12 meses', 'De 3 a 12 meses'], ['Mais de 1 ano', 'Mais de 1 ano']] },
   mv_valor: { e: 0, l: 'Investimento previsto', t: 'l', p: 'Quanto você pensa em investir no projeto?', r: 'Escolher', o: [['Até R$ 20 mil', 'Até R$ 20 mil'], ['R$ 20 a 35 mil', 'R$ 20 a 35 mil'], ['R$ 35 a 60 mil', 'R$ 35 a 60 mil'], ['Acima de R$ 60 mil', 'Acima de R$ 60 mil'], ['Ainda não sei', 'Ainda não sei']] },
@@ -619,10 +668,10 @@ function dataLimite() {
 // ---------- filas de perguntas por objetivo ----------
 const FILA = {
   comprar_anuncio: ['anuncio_imovel', 'uso', 'prazo', 'procura', 'moradia', 'estado_civil', 'moradores', 'pagamento', 'credito', 'simulacao', 'vida5', 'protecao', 'ordem', 'atendimento', 'docs', 'proposta_previa', 'clareza', 'ag@visita', 'ag@clareza'],
-  comprar: ['local', 'bairros', 'tipo', 'dorms', 'vagas', 'faixa', 'extras', 'pronto', 'uso', 'prazo', 'procura', 'moradia', 'estado_civil', 'moradores', 'pagamento', 'credito', 'simulacao', 'vida5', 'protecao', 'ordem', 'atendimento', 'docs', 'clareza', 'ag@visita', 'ag@clareza'],
+  comprar: ['local', 'local_sc', 'local_txt', 'bairros', 'tipo', 'dorms', 'vagas', 'faixa', 'extras', 'pronto', 'uso', 'prazo', 'procura', 'moradia', 'estado_civil', 'moradores', 'pagamento', 'credito', 'simulacao', 'vida5', 'protecao', 'ordem', 'atendimento', 'docs', 'clareza', 'ag@visita', 'ag@clareza'],
   venda: ['v_prazo', 'v_endereco', 'v_tipo', 'v_area', 'v_quartos', 'v_vagas', 'v_situacao', 'v_tem', 'v_fotos', 'v_outra', 'v_valor', 'v_exclusividade', 'v_autorizacao', 'v_vitrine', 'ag@fotos'],
   locacao_prop: ['v_prazo', 'v_endereco', 'v_tipo', 'v_area', 'v_quartos', 'v_vagas', 'v_situacao', 'v_tem', 'v_fotos', 'v_outra', 'v_valor', 'v_autorizacao', 'ag@fotos'],
-  alugar_morar: ['local', 'bairros', 'tipo', 'dorms', 'vagas', 'extras', 'a_quando', 'moradores', 'a_maximo', 'ag@visita'],
+  alugar_morar: ['local', 'local_sc', 'local_txt', 'bairros', 'tipo', 'dorms', 'vagas', 'extras', 'a_quando', 'moradores', 'a_maximo', 'ag@visita'],
   falar: ['k_assunto', 'k_cidade', 'k_canal', 'ag@reuniao'],
   outros: ['k_cidade', 'mais_frentes', 'k_canal', 'ag@reuniao'],
   // investigação de cada frente, antes do nome, da cidade e da agenda
@@ -635,7 +684,11 @@ const FILA = {
   f_exterior: ['ex_objetivo', 'ex_valor', 'ex_conta', 'su_objetivo', 'su_prazo', 'su_queda', 'su_experiencia', 'su_liquidez'],
   f_educacao: ['ed_nivel', 'ed_interesse', 'ed_formato'],
   f_moveis: ['mv_ambientes', 'mv_imovel', 'mv_quando', 'mv_valor', 'mv_planta'],
-  f_filhos: ['fi_quantos', 'fi_idades', 'fi_acao'],
+  f_filhos: ['fi_quantos', 'fi_idades', 'fi_aprender', 'fi_acao'],
+  f_vida: ['s_detalhe', 's_dependentes', 's_atual'],
+  f_carros: ['car_lado', 'car_modelo', 'car_valor', 'car_pagamento', 'car_prazo'],
+  f_conserto: ['cz_aparelho', 'cz_problema', 'cz_onde', 'cz_urgencia'],
+  f_eventos: ['ev_tipo', 'ev_precisa', 'ev_comida', 'ev_pessoas', 'ev_data'],
   castro: ['c_tipo', 'c_quando', 'c_modalidade', 'k_cidade', 'mais_frentes', 'k_canal', 'ag@reuniao'],
   patrimonio: ['p_patrimonio', 'su_objetivo', 'su_prazo', 'su_queda', 'su_experiencia', 'su_liquidez', 'mais_frentes', 'k_canal', 'ag@reuniao'],
   empresas: ['e_lado', 'e_setor', 'e_valor', 'e_prazo', 'mais_frentes', 'k_canal', 'ag@reuniao'],
@@ -666,10 +719,12 @@ function perfilComportamental() {
   return { perfil: DISC[p][0], secundario: s2 ? DISC[s2][0] : null, como_conduzir: DISC[p][1], respostas: cont };
 }
 
+const TEXTO_ALAVANCAGEM = '*Alavancagem patrimonial com financiamento imobiliário*\n\nMuita gente paga aluguel a vida inteira e termina sem nada no nome. A estratégia é outra: comprar um imóvel abaixo do valor de mercado com financiamento, morar nele com a parcela no lugar do aluguel e, quando fizer sentido, vender pelo valor de mercado, quitar o banco e usar a diferença para subir para o próximo imóvel. É uma escada: cada degrau aumenta o seu patrimônio.\n\nO segredo está na conta de cada degrau, feita antes com o Aramis: preço de compra, custos de ITBI, cartório e financiamento, prazo de venda e imposto sobre o ganho. Se a conta do primeiro degrau não fecha, a escada não existe.\n\nCrédito sujeito a análise do banco; o resultado depende do preço de compra e de venda de cada imóvel.';
+const TEXTO_BENEFICIO_DIRETO = 'E se o seu assunto for comprar um imóvel: na última mensagem você conhece o que só quem compra com o Aramis recebe, um benefício que vale apenas para quem conclui o diagnóstico e fecha a compra em até 90 dias.';
 const TEXTO_BENEFICIO = 'E na última mensagem você conhece o que só quem compra um imóvel com o Aramis recebe: um benefício que vale apenas para quem conclui o diagnóstico e fecha a compra em até 90 dias. São 5 etapas, cerca de 4 minutos.';
 
 // Responsável de cada frente no time do Aramis (aparece no alerta, no CRM e na pauta interna)
-const RESPONSAVEL = { imoveis: 'Felipe', f_credito_analise: 'Gustavo e Rebeca', f_clareza: 'Aramis', f_protecao: 'Juliane', f_patrimonio: 'Vanius, com Antony e Diullyan', f_fundos: 'Thiago', f_construtora: 'Felipe e Gustavo', f_ia: 'Adelson, com Tixa, Rodrigo e Filipe', f_filhos: 'Marketing (Jornada do Saber)', f_saude: 'Amanda', f_castro: 'Mendes e Rogers', f_empresas: 'Paulo e Gustavo', f_consorcio: 'Gustavo e Rebeca', f_exterior: 'Vanius e Paulo (parceira Avenue)', f_educacao: 'Aramis (turma)', f_moveis: 'Aramis (parceira LA CASA | Italínea)' };
+const RESPONSAVEL = { imoveis: 'Felipe', f_credito_analise: 'Gustavo e Rebeca', f_clareza: 'Aramis', f_protecao: 'Juliane', f_patrimonio: 'Vanius, com Antony e Diullyan', f_fundos: 'Thiago', f_construtora: 'Felipe e Gustavo', f_ia: 'Adelson, com Tixa, Rodrigo e Filipe', f_filhos: 'Marketing (Jornada do Saber)', f_saude: 'Amanda', f_castro: 'Mendes e Rogers', f_empresas: 'Paulo e Gustavo', f_consorcio: 'Gustavo e Rebeca', f_exterior: 'Vanius e Paulo (parceira Avenue)', f_educacao: 'Aramis (turma)', f_moveis: 'Aramis (parceira LA CASA | Italínea)' , f_vida: 'Juliane', f_alavancagem: 'Felipe e Gustavo', f_carros: 'Aramis', f_conserto: 'CAAL Assistência Técnica', f_eventos: 'Aramis (parceiros de segurança e comida)' };
 
 // ---------- leitura da resposta ----------
 function opcoesDe(id) { const q = Q[id]; if (!q || !q.o) return []; return typeof q.o === 'function' ? q.o() : q.o; }
@@ -708,7 +763,16 @@ function perguntar(id) {
   else if (q.t === 't' && q.b) botoes((topo ? topo + '\n\n' : '') + corpo, q.b);
   else if (q.t === 't') texto((topo ? topo + '\n\n' : '') + corpo);
   else if (q.t === 'b') botoes(corpo, opcoesDe(id), topo);
-  else lista(corpo, q.r || 'Escolher', opcoesDe(id), topo);
+  else {
+    // o WhatsApp mostra até 10 linhas: listas maiores vão em páginas de 9 + "Ver mais opções"
+    const ops = opcoesDe(id), pg = (lead.ficha._pg || {})[id] || 0, porPag = 9, total = Math.ceil(ops.length / porPag);
+    if (ops.length <= 10) lista(corpo, q.r || 'Escolher', ops, topo);
+    else {
+      const ini = (pg % total) * porPag, pagina = ops.slice(ini, ini + porPag);
+      const prox = (pg % total) + 1 < total;
+      lista(corpo + '\n\n(Página ' + ((pg % total) + 1) + ' de ' + total + ')', q.r || 'Escolher', pagina.concat([prox ? ['__mais', 'Ver mais opções ➜', 'página ' + ((pg % total) + 2) + ' de ' + total] : ['__mais', '↩ Voltar ao início', 'página 1 de ' + total]]), topo);
+    }
+  }
   lead.etapa = id;
   lead.ficha._ultima_etapa_num = etapa;
 }
@@ -758,7 +822,11 @@ function pular(id) {
   if (id === 's2_fgts' && (f.s2_fgts3 === 'nao' || f.s2_outro === 'sim')) return true;
   if (id === 's2_compradores' && ['Casado(a)'].includes(f.estado_civil)) { f.s2_compradores = f.conjuge_renda === 'sim' ? 'sim' : 'nao'; return true; }
   if (id === 'faixa' && f._sim && !f._sim.erro) return true;
-  if (id === 'bairros' && !(CONFIG.bairros[f.local] || []).length) return true;
+  if (id === 'local_sc' && f.local !== 'Santa Catarina') return true;
+  if (id === 'local_txt' && (!['Outra cidade do RS', 'Outro estado', 'Outra cidade de SC'].includes(f.local) || f.local_outro)) return true;
+  if (id === 'uso' && f.uso) return true;
+  if (id === 'ev_comida' && f.ev_precisa === 'Segurança') return true;
+  if (id === 'car_pagamento' && f.car_lado === 'Vender') return true;
   if (id === 's_dependentes' && f.s_tipo !== 'Seguro de vida') return true;
   if (id === 'ag@reuniao' && f.k_canal === 'visita') return true;
   if (id === 'k_cidade' && lead.frente === 'f_filhos') return true;
@@ -818,7 +886,7 @@ function aposResposta(id, valor) {
       return;
     case 'mais_frentes_lista':
       f.frentes_extra = [...new Set((f.frentes_extra || []).concat(valor))];
-      if (f.frentes_extra.length < 4 && frentesParaIncluir().length) inserir(['mais_frentes']);
+      if (f.frentes_extra.length < 8 && frentesParaIncluir().length) inserir(['mais_frentes']);
       else texto('Anotado. Esses assuntos entram na pauta da sua reunião com o Aramis.');
       return;
     case 'avista_proposta':
@@ -847,23 +915,49 @@ function aposResposta(id, valor) {
       else if (valor === 'Vender carta contemplada') { texto('Na venda, quem compra paga a você um valor pelo que você já pagou (o ágio) e assume as parcelas que faltam. A transferência é feita com a aprovação da administradora.'); inserir(['cs_bem', 'cs_credito', 'cs_pago', 'cs_adm', 'cs_prazo']); }
       else inserir(['cs_bem', 'cs_credito', 'cs_entrada', 'cs_prazo']);
       return;
-    case 'extras':
-      f._extras = (f._extras || []).concat(valor); f.extras = f._extras.join(', ');
-      if (valor !== 'Nada específico' && f._extras.length < 5) inserir(['extras_mais']);
+    case 'extras': {
+      // aceita números (1, 3, 5), nomes ou o botão "Nada específico"
+      const t = String(valor).toLowerCase();
+      let esc = [];
+      if (/nada/.test(t)) esc = ['Nada específico'];
+      else {
+        (t.match(/\d+/g) || []).forEach(n => { const x = EXTRAS[+n - 1]; if (x && !esc.includes(x)) esc.push(x); });
+        EXTRAS.forEach(x => { if (t.includes(x.toLowerCase()) && !esc.includes(x)) esc.push(x); });
+      }
+      if (!esc.length) { texto('Não consegui ler. Responda só com os números da lista, separados por vírgula. Por exemplo: 1, 3, 5'); inserir(['extras']); return; }
+      f._extras = esc; f.extras = esc.join(', ');
+      if (esc[0] !== 'Nada específico') texto('Anotado: ' + f.extras.toLowerCase() + '.');
       return;
+    }
+    case 'local':
+      f._bairros = []; f.bairros = null; f.local_outro = null;
+      return;
+    case 'local_sc':
+      f.local = valor; f._uf = 'SC';
+      return;
+    case 'local_txt':
+      f.local_outro = valor + (f.local === 'Outra cidade de SC' && !/\bsc\b/i.test(valor) ? ', SC' : f.local === 'Outra cidade do RS' && !/\brs\b/i.test(valor) ? ', RS' : '');
+      return;
+    case 'uso':
+      if (valor === 'Alavancagem') texto(TEXTO_ALAVANCAGEM);
+      return;
+    case 'bairro_txt': {
+      const novos = String(valor).split(/,|;| e /).map(x => x.trim()).filter(Boolean);
+      f._bairros = [...new Set((f._bairros || []).concat(novos))]; f.bairros = f._bairros.join(', ');
+      if (f._bairros.length < 6) inserir(['bairros_mais']);
+      return;
+    }
     case 'bairros':
+      if (valor === '__escrever') { inserir(['bairro_txt']); return; }
       f._bairros = (f._bairros || []).concat(valor); f.bairros = f._bairros.join(', ');
-      if (valor !== 'Tanto faz' && f._bairros.length < 5 && (CONFIG.bairros[f.local] || []).some(b => !f._bairros.includes(b))) inserir(['bairros_mais']);
+      if (valor !== 'Tanto faz' && f._bairros.length < 6) inserir(['bairros_mais']);
       return;
     case 'bairros_mais':
       if (valor === 'sim') inserir(['bairros']);
       return;
-    case 'extras_mais':
-      if (valor === 'sim') inserir(['extras']);
-      return;
     case 'fi_acao':
       if (valor === 'Cadastrar agora') {
-        texto('Aqui está o cadastro da Jornada do Saber (R$ 20, acesso para sempre): ' + CONFIG.linkJornada + '\n\nDepois do cadastro, é só entrar e começar a jogar.');
+        texto(linkOk(CONFIG.linkJornada) ? 'Aqui está o acesso da Jornada do Saber: ' + CONFIG.linkJornada + '\n\nDepois do cadastro, é só entrar e começar.' : 'Ótimo! O Aramis te envia o acesso da Jornada do Saber por aqui e explica como começar com cada criança.');
         lead.fila = ['mais_frentes'];
       }
       return;
@@ -894,9 +988,9 @@ function aposResposta(id, valor) {
       if (valor === 'vender') texto('Tudo em sigilo: o nome da empresa só é revelado a compradores com capacidade comprovada e depois de um acordo de confidencialidade.');
       return;
     case 'anuncio_imovel':
-      if (valor === 'parecidos') inserir(['local', 'bairros', 'tipo', 'dorms', 'vagas', 'faixa', 'extras']);
+      if (valor === 'parecidos') inserir(['local', 'local_sc', 'local_txt', 'bairros', 'tipo', 'dorms', 'vagas', 'faixa', 'extras']);
       if (valor === 'outro') texto('Combinado. Me diz o que você procura e o Aramis separa até 10 opções de casas ou apartamentos.');
-      if (valor === 'outro') inserir(['local', 'bairros', 'tipo', 'dorms', 'vagas', 'faixa', 'extras', 'pronto']);
+      if (valor === 'outro') inserir(['local', 'local_sc', 'local_txt', 'bairros', 'tipo', 'dorms', 'vagas', 'faixa', 'extras', 'pronto']);
       return;
     case 'moradia':
       if (valor === 'aluguel') inserir(['aluguel_valor']);
@@ -966,7 +1060,7 @@ function aposResposta(id, valor) {
       else texto('Combinado. Quando quiser, é só escrever CLAREZA aqui que eu marco com o Aramis.');
       return;
     case 's2_depois':
-      if (valor === 'visita') inserir(['local', 'bairros', 'tipo', 'dorms', 'ag@visita'].filter(q => q.startsWith('ag@') || f[q] == null));
+      if (valor === 'visita') inserir(['local', 'local_sc', 'local_txt', 'bairros', 'tipo', 'dorms', 'ag@visita'].filter(q => q.startsWith('ag@') || f[q] == null));
       if (valor === 'credito') { f.visita_apos_analise = true; inserir(['estado_civil', 'docs']); }
       if (valor === 'clareza') { f.clareza = 'sim'; inserir(['ag@clareza']); }
       if (valor === 'aramis') inserir(['k_canal', 'ag@reuniao']);
@@ -981,8 +1075,12 @@ function aposResposta(id, valor) {
       if (valor === 'sim') inserir(['proposta_aberta', 'proposta_chance']);
       return;
     case 'livro':
-      if (valor === 'comprar') texto('Aqui está o link para comprar o livro Engenharia Patrimonial: ' + CONFIG.linkCompraLivro);
-      if (valor === 'capitulo') texto('Aqui está o primeiro capítulo, grátis: ' + CONFIG.linkLivro);
+      if (valor === 'comprar') texto(linkOk(CONFIG.linkCompraLivro) ? 'Aqui está o link do livro completo, Engenharia Patrimonial: ' + CONFIG.linkCompraLivro : 'Anotado! O Aramis te envia o link do livro completo por aqui.');
+      if (valor === 'capitulo') {
+        if (linkOk(CONFIG.pdfCapitulo)) enviar.push({ type: 'document', document: { link: CONFIG.pdfCapitulo, filename: 'Engenharia Patrimonial - Capitulo 1.pdf', caption: 'Aqui está o primeiro capítulo do livro Engenharia Patrimonial, grátis. Boa leitura!' + (linkOk(CONFIG.linkCompraLivro) ? '\n\nO livro completo: ' + CONFIG.linkCompraLivro : '') } });
+        else if (linkOk(CONFIG.linkLivro)) texto('Aqui está o primeiro capítulo, grátis: ' + CONFIG.linkLivro);
+        else texto('Anotado! O Aramis te envia o primeiro capítulo por aqui.');
+      }
       return;
     case 'v_exclusividade':
       if (valor === 'entender') f.explicar_exclusividade = true;
@@ -1012,7 +1110,7 @@ function encerrar() {
 function iniciarFollowup(v) {
   const f = lead.ficha; f._fu = true; f.fu_escolha = v;
   lead.frente = 'imoveis'; lead.objetivo = 'comprar';
-  if (v === 'fu_visita') lead.fila = ['local', 'bairros', 'tipo', 'dorms', 'faixa', 'ag@visita', 'fu_sim_oferta'];
+  if (v === 'fu_visita') lead.fila = ['local', 'local_sc', 'local_txt', 'bairros', 'tipo', 'dorms', 'faixa', 'ag@visita', 'fu_sim_oferta'];
   else if (v === 'fu_sim') lead.fila = ['s2_valor', 's2_nasc', 's2_renda', 's2_fgts3', 's2_outro', 's2_subsidio', 's2_compradores', 's2_entrada', 's2_fgts'];
   else if (v === 'fu_credito') { f.visita_apos_analise = true; lead.fila = ['estado_civil', 'docs']; }
   else if (v === 'fu_troca') { iniciarObjetivo('vender_comprar'); lead.fila = lead.fila.filter(q => !['comemoracao', 'livro'].includes(q)); }
@@ -1022,6 +1120,8 @@ function iniciarFollowup(v) {
 function iniciarFrente(frente) {
   lead.frente = frente;
   if (frente === 'imoveis') { lead.fila = ['objetivo']; return; }
+  if (frente === 'f_alavancagem') { iniciarObjetivo('alavancagem'); return; }
+  if (frente === 'f_vida') lead.ficha.s_tipo = 'Seguro de vida';
   if (frente === 'f_empresas') { lead.objetivo = 'empresas'; lead.fila = FILA.empresas.slice(); }
   else if (frente === 'f_castro') { lead.objetivo = 'castro'; lead.fila = FILA.castro.slice(); }
   else if (frente === 'f_fundos' || frente === 'f_patrimonio') { lead.objetivo = 'patrimonio'; lead.fila = FILA.patrimonio.slice(); }
@@ -1035,10 +1135,11 @@ function iniciarFrente(frente) {
 
 function iniciarObjetivo(valor) {
   if (valor === 'empresas') return iniciarFrente('f_empresas');
+  if (valor === 'alavancagem') { const jaExplicou = lead.frente === 'f_alavancagem' && lead.origem !== 'direto'; lead.ficha.uso = 'Alavancagem'; lead.ficha._alavancagem = true; if (!jaExplicou) texto(TEXTO_ALAVANCAGEM); valor = 'comprar'; }
   const anuncioDeImovel = lead.origem === 'anuncio' && (!lead.frente || lead.frente === 'imoveis');
   lead.objetivo = valor;
   const f = lead.ficha;
-  if ((valor === 'comprar' || valor === 'vender_comprar') && !anuncioDeImovel) texto(TEXTO_BENEFICIO);
+  if ((valor === 'comprar' || valor === 'vender_comprar') && !anuncioDeImovel && lead.origem !== 'direto') texto(TEXTO_BENEFICIO);
   if (valor === 'comprar') { lead.frente = 'imoveis'; lead.fila = (anuncioDeImovel ? FILA.comprar_anuncio : FILA.comprar).slice(); }
   else if (valor === 'vender_comprar') {
     lead.frente = 'imoveis'; f.modo_imovel = 'vender'; f._parte = 'Parte 1 de 2';
@@ -1074,6 +1175,7 @@ function rotuloFicha() {
   if (lead.frente && lead.frente.startsWith('f_')) add('Frente', rotulo('outros', lead.frente) + ' → ' + RESPONSAVEL[lead.frente]);
   if (lead.anuncio && lead.anuncio.headline) add('Anúncio', lead.anuncio.headline);
   add('Local', f.local_outro || f.local); add('Bairros', f.bairros); add('Tipo', f.tipo); add('Dormitórios', rotulo('dorms', f.dorms)); add('Vagas', rotulo('vagas', f.vagas)); add('Faixa', rotulo('faixa', f.faixa)); add('Características', f.extras);
+  add('Uso', f.uso === 'Alavancagem' ? 'alavancagem patrimonial (comprar abaixo do mercado, morar e revender)' : f.uso);
   add('Prazo', rotulo('prazo', f.prazo)); add('Procura há', rotulo('procura', f.procura));
   add('Moradia', rotulo('moradia', f.moradia)); add('Aluguel atual', rotulo('aluguel_valor', f.aluguel_valor));
   add('Estado civil', f.estado_civil); add('Renda do cônjuge', f.conjuge_renda ? rotulo('conjuge_renda', f.conjuge_renda) : null);
@@ -1263,7 +1365,18 @@ function interesses() {
 const FU_OPCOES = ['fu_visita', 'fu_sim', 'fu_credito', 'fu_troca', 'fu_aramis'];
 const textoMin = (msg.texto || '').trim().toLowerCase();
 
-if (['encerrar', 'parar', 'sair', 'stop'].includes(textoMin) || msg.respostaId === 'encerrar') {
+const ehTeste = CONFIG.telefonesTeste.includes(msg.telefone) && /^teste(\s|$)/.test(textoMin);
+if (ehTeste) {
+  // comando de teste (só para os números da equipe): "TESTE" lista os códigos; "TESTE carros" começa como se viesse do anúncio dessa frente
+  const cod = textoMin.replace(/^teste\s*/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const k = cod === 'direto' ? 'direto' : CODIGO_FRENTE[cod];
+  if (!k) {
+    texto('Modo de teste. Escreva TESTE e o código da frente para começar como se o cliente viesse do anúncio dela:\n\n' + Object.entries(CODIGO_FRENTE).map(([c, f]) => '• TESTE ' + c + ' → ' + (FRENTES[f] || f)).join('\n') + '\n• TESTE direto → contato direto, sem anúncio\n\nO atendimento anterior deste número é apagado do roteiro (o CRM mantém o histórico).');
+  } else {
+    Object.assign(lead, { origem: k === 'direto' ? 'direto' : 'anuncio', anuncio: k === 'direto' ? null : { headline: 'TESTE · ' + FRENTES[k], body: null, source_id: null, source_url: 'https://teste/?frente=' + cod, ctwa_clid: null },
+      frente: k === 'direto' ? null : k, objetivo: null, etapa: 'inicio', fila: [], ficha: { _frente_anuncio: k === 'direto' ? null : k, _teste: true }, status: 'em_fluxo', aba: 'Fila de hoje', nota: null, classe: null, prioridade: 'P0' });
+  }
+} else if (['encerrar', 'parar', 'sair', 'stop'].includes(textoMin) || msg.respostaId === 'encerrar') {
   if (lead.status !== 'encerrado') { lead.fila = []; lead.status = 'em_fluxo'; acao = 'pausar_cadencia'; perguntar('x_motivo'); }
 } else if (msg.respostaId === 'fu_encerrar') {
   lead.status = 'encerrado'; lead.aba = 'Encerrados'; lead.motivo_encerramento = 'pediu para encerrar no follow-up'; acao = 'encerrar'; lead.fila = [];
@@ -1315,7 +1428,8 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
       'O objetivo do Aramis é ajudar pessoas e empresas a construir e preservar patrimônio.\n\n' +
       (deImovel
         ? 'Muita gente compra um imóvel no calor do momento, contando que vai ter a mesma renda pelos próximos 30 anos. Aqui a conta vem antes, para a compra caber hoje e continuar cabendo amanhã.\n\nPor que vale responder tudo: cada resposta substitui uma ligação e evita uma visita perdida. Quem conclui o diagnóstico tem retorno pessoal do Aramis com prioridade.\n\n' + TEXTO_BENEFICIO
-        : 'Muita gente toma decisões grandes no calor do momento, contando que a renda de hoje vai durar para sempre. Aqui a conta vem antes, para a decisão caber hoje e continuar cabendo amanhã.\n\nPor que vale responder: cada resposta substitui uma ligação, e o Aramis já chega sabendo do seu assunto.') +
+        : 'Muita gente toma decisões grandes no calor do momento, contando que a renda de hoje vai durar para sempre. Aqui a conta vem antes, para a decisão caber hoje e continuar cabendo amanhã.\n\nPor que vale responder: cada resposta substitui uma ligação, e o Aramis já chega sabendo do seu assunto.' +
+          (lead.origem === 'direto' ? '\n\n' + TEXTO_BENEFICIO_DIRETO : '')) +
       '\n\n' + (deImovel ? 'Primeiro a conta, depois a chave.' : 'Primeiro a conta, depois a decisão.'));
     // 2ª mensagem: mostra que entendeu de onde o cliente veio e apresenta as outras frentes
     const atual = deImovel ? 'imoveis' : lead.frente;
@@ -1329,15 +1443,19 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
     perguntar(daFrente ? 'objetivo_frente' : deImovel ? 'objetivo_anuncio' : 'objetivo');
   } else {
     const id = lead.etapa;
-    const valor = respostaValida(id);
-    if (valor === null) {
+    const valor = msg.respostaId === '__mais' && Q[id] && Q[id].t === 'l' ? '__mais' : respostaValida(id);
+    if (valor === '__mais') {
+      lead.ficha._pg = lead.ficha._pg || {}; lead.ficha._pg[id] = ((lead.ficha._pg[id] || 0) + 1) % Math.ceil(opcoesDe(id).length / 9);
+      perguntar(id);
+    } else if (valor === null) {
       if (textoMin === 'aramis') { lead.objetivo = 'falar'; lead.frente = lead.frente || 'direto'; lead.fila = FILA.falar.slice(); proximo(); }
       else {
         texto(Q[id] && Q[id].t !== 't' ? 'Toque em uma das opções abaixo, por favor. Se preferir falar com o Aramis, escreva ARAMIS.' : 'Não consegui ler a resposta. Pode escrever de novo?');
         perguntar(id);
       }
     } else {
-      lead.ficha[id] = (Q[id].t === 't') ? valor : valor;
+      lead.ficha[id] = valor;
+      if (lead.ficha._pg && lead.ficha._pg[id] != null) delete lead.ficha._pg[id];
       eventos.push({ direcao: 'sistema', tipo: 'resposta', conteudo: { etapa: id, valor: rotulo(id, valor) } });
       const r = aposResposta(id, valor);
       if (r !== 'fim' && lead.status === 'em_fluxo') {
@@ -1351,7 +1469,7 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
           } else if (f.fi_acao === 'Cadastrar agora' && lead.frente === 'f_filhos' && !(f.frentes_extra || []).length) {
             lead.status = 'concluido'; lead.aba = 'Jornada do Saber'; acao = null;
             texto('Obrigada, ' + (lead.nome ? lead.nome.split(' ')[0] : '') + '. Qualquer dúvida sobre a Jornada do Saber, é só escrever aqui.\n\nPrimeiro a conta, depois a chave.');
-            alerta = montarAlerta('Jornada do Saber: link de cadastro enviado ao cliente');
+            alerta = montarAlerta(linkOk(CONFIG.linkJornada) ? 'Jornada do Saber: link de cadastro enviado ao cliente' : 'Jornada do Saber: enviar o acesso ao cliente');
           } else if (['falar', 'outros', 'empresas', 'castro', 'patrimonio'].includes(lead.objetivo) || f._fu) {
             lead.status = 'humano'; acao = null;
             const pc = prometerContato();
