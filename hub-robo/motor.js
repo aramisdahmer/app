@@ -15,7 +15,7 @@ const CONFIG = {
     // Minha Casa Minha Vida 2026 (urbano): teto de renda e taxa de referência por faixa (o maior valor da faixa; varia por região)
     mcmv: [[3200, 'Faixa 1', 5.25, 275000], [5000, 'Faixa 2', 7.00, 275000], [9600, 'Faixa 3', 8.16, null], [13000, 'Faixa 4', 10.00, 600000]] },
   linkLivro: '',        // link do 1º capítulo (página); vazio = usa o PDF abaixo
-  pdfCapitulo: '',      // link público do PDF do 1º capítulo (enviado como documento no WhatsApp)
+  pdfCapitulo: 'https://qrphvtgnjmzyvwezbypx.supabase.co/storage/v1/object/public/publico/engenharia-patrimonial-capitulo-1.pdf',      // link público do PDF do 1º capítulo (enviado como documento no WhatsApp)
   telefonesTeste: ['555181112981', '5551981112981', '5551993629843', '555193629843'], // quem pode usar o comando TESTE
   duracaoReuniao: 60,            // minutos bloqueados por opção de horário
   antecedenciaMin: 120,          // a 1ª opção começa pelo menos 2 h depois de agora
@@ -23,7 +23,7 @@ const CONFIG = {
   janelaContato: ['08:00', '20:30'],   // horário em que o Aramis retorna ao cliente
   // disponibilidade semanal para visitas e reuniões (0 = domingo). Ajustar quando o Aramis enviar a dele.
   disponibilidade: { 0: [['08:00', '12:00']], 1: [['08:00', '21:00']], 2: [['08:00', '21:00']], 3: [['08:00', '21:00']], 4: [['08:00', '21:00']], 5: [['08:00', '21:00']], 6: [['08:00', '18:00']] },
-  linkCompraLivro: '',  // link do livro completo (o Aramis envia)
+  linkCompraLivro: 'https://pay.kiwify.com.br/Zpvg9QM',  // livro completo (Kiwify)
   linkJornada: '',      // link de cadastro da Jornada do Saber; vazio = o Aramis envia
   // valor pedido de cada imóvel anunciado, pelo id do anúncio (source_id). Sem ele, o robô lê o "R$" do título ou do texto do anúncio.
   precosAnuncio: {},
@@ -70,6 +70,7 @@ const FRENTES_INFO = {
   f_moveis: ['Móveis planejados', 'projeto com parceira: comece a pagar em 120 dias e ganhe um benefício exclusivo acima de R$ 35.000.', 'Móveis planejados'],
   f_conserto: ['Conserto de eletrodomésticos', 'máquina de lavar, televisor, micro-ondas e outros aparelhos.', 'Conserto de aparelhos'],
   f_eventos: ['Eventos', 'segurança e comida para 15 anos, casamentos e empresas: pizza, sushi, hambúrguer ou churrasco.', 'Eventos e festas'],
+  f_jiujitsu: ['Aula particular de jiu-jitsu', 'aulas individuais para adultos e crianças, no seu ritmo: defesa pessoal, condicionamento e técnica.', 'Aula de jiu-jitsu'],
   f_filhos: ['Jornada do Saber', 'um jeito único de ensinar os seus filhos: violão, teclado, idiomas, matemática, leitura e muito mais.', 'Jornada do Saber'],
   f_castro: ['Transmissão de jogos', 'transmissão e narração ao vivo de jogos e campeonatos.', 'Transmissão de jogos'],
 };
@@ -98,9 +99,10 @@ const ate10 = (keys) => keys.slice();
 const opcaoFrente = k => [k, FRENTES_INFO[k][2], FRENTES_INFO[k][1]];
 // Qual frente o anúncio anuncia. Jeito mais seguro: pôr no link do anúncio ?frente=empresas (ou imoveis, investir, seguro, construtora, ia, saude, filhos, jogos, credito).
 // Sem o código, o robô lê o título e o texto do anúncio. A ordem importa: do mais específico para o mais geral.
-const CODIGO_FRENTE = { alavancagem: 'f_alavancagem', vida: 'f_vida', carros: 'f_carros', conserto: 'f_conserto', eventos: 'f_eventos', imoveis: 'imoveis', empresas: 'f_empresas', credito: 'f_credito_analise', investir: 'f_patrimonio', fundos: 'f_fundos', seguro: 'f_protecao', construtora: 'f_construtora', ia: 'f_ia', saude: 'f_saude', filhos: 'f_filhos', jogos: 'f_castro', consorcio: 'f_consorcio', exterior: 'f_exterior', turma: 'f_educacao', moveis: 'f_moveis' };
+const CODIGO_FRENTE = { jiujitsu: 'f_jiujitsu', alavancagem: 'f_alavancagem', vida: 'f_vida', carros: 'f_carros', conserto: 'f_conserto', eventos: 'f_eventos', imoveis: 'imoveis', empresas: 'f_empresas', credito: 'f_credito_analise', investir: 'f_patrimonio', fundos: 'f_fundos', seguro: 'f_protecao', construtora: 'f_construtora', ia: 'f_ia', saude: 'f_saude', filhos: 'f_filhos', jogos: 'f_castro', consorcio: 'f_consorcio', exterior: 'f_exterior', turma: 'f_educacao', moveis: 'f_moveis' };
 const PALAVRAS_FRENTE = [
   ['f_alavancagem', ['alavancagem', 'escada patrimonial']],
+  ['f_jiujitsu', ['jiu-jitsu', 'jiu jitsu', 'jiujitsu', 'artes marciais']],
   ['f_eventos', ['evento', 'buffet', 'casamento', '15 anos', 'quinze anos', 'festa', 'seguranca para']],
   ['f_conserto', ['conserto', 'assistencia tecnica', 'maquina de lavar', 'lava e seca', 'micro-ondas', 'microondas', 'televisor', 'eletrodomestic']],
   ['f_carros', ['compra e venda de carro', 'seminovo', 'troca de carro', 'vender seu carro', 'vender o seu carro', 'comprar carro', 'carros']],
@@ -414,6 +416,7 @@ const ABERTURA = {
   f_alavancagem: ['Alavancagem patrimonial com imóveis: em vez de pagar aluguel, você compra um imóvel abaixo do valor de mercado com financiamento, mora nele com a parcela no lugar do aluguel e, quando fizer sentido, revende pelo valor de mercado, quita o banco e usa a diferença para subir de imóvel. Cada degrau só começa depois que a conta fecha: preço de compra, custos de ITBI, cartório e financiamento, prazo de venda e impostos.', 'a conta do primeiro degrau da sua escada: quanto o banco te empresta e qual imóvel faz sentido', 'chave'],
   f_carros: ['Comprar ou vender carro sem perder dinheiro exige preço justo e segurança no pagamento. O Aramis avalia o carro, busca as opções e cuida do financiamento ou do consórcio.', 'a avaliação e o caminho para a sua compra, venda ou troca', 'decisao'],
   f_conserto: ['Conserto de máquina de lavar, lava e seca, televisor, micro-ondas e outros eletrodomésticos, com técnico parceiro de confiança e orçamento antes de qualquer serviço.', 'o orçamento e o melhor horário para o técnico', null],
+  f_jiujitsu: ['Aula particular de jiu-jitsu, individual e no seu ritmo, para adultos e crianças: defesa pessoal, condicionamento físico, técnica e disciplina, em casa ou na academia.', 'a proposta de aulas para o seu objetivo, com dias e horários', null],
   f_eventos: ['Para 15 anos, casamentos e eventos de empresa: equipe de segurança e comida para os convidados, com pizza, sushi, hambúrguer ou churrasco. Tudo com parceiros de confiança e orçamento sob medida.', 'o orçamento para o seu evento', null],
   f_moveis: ['Com a parceira de móveis planejados, você projeta os móveis planejados do seu imóvel e começa a pagar só em 120 dias. Na venda futura, você fecha agora e a entrega fica para quando o imóvel estiver pronto. Projetos acima de R$ 35.000 ganham um benefício exclusivo, que o Aramis apresenta na conversa.', 'o caminho do seu projeto: ambientes, prazo de entrega e condição de pagamento', 'chave'],
   f_castro: ['A equipe parceira transmite e narra ao vivo jogos e campeonatos, com imagem e narração profissional.', 'a proposta de transmissão para o seu jogo ou campeonato', null],
@@ -591,6 +594,12 @@ const Q = {
   cz_problema: { e: 0, l: 'Problema', t: 't', p: 'O que está acontecendo com ele? Marca e modelo ajudam o técnico. Pode mandar foto ou áudio.', b: [['depois', 'Explico na conversa']] },
   cz_onde: { e: 0, l: 'Atendimento', t: 'b', p: 'Como prefere o atendimento?', o: [['Na minha casa', 'Na minha casa'], ['Levo o aparelho', 'Levo o aparelho'], ['Tanto faz', 'Tanto faz']] },
   cz_urgencia: { e: 0, l: 'Urgência', t: 'b', p: 'Qual a urgência?', o: [['Hoje ou amanhã', 'Hoje ou amanhã'], ['Nesta semana', 'Nesta semana'], ['Sem pressa', 'Sem pressa']] },
+  // aula particular de jiu-jitsu
+  jj_para: { e: 0, l: 'Aulas para', t: 'b', p: 'As aulas são para quem?', o: [['Para mim', 'Para mim'], ['Para meu filho(a)', 'Para meu filho(a)'], ['Família', 'Para a família']] },
+  jj_nivel: { e: 0, l: 'Experiência', t: 'b', p: 'Qual a experiência no jiu-jitsu?', o: [['Nunca treinou', 'Nunca treinou'], ['Já treinou', 'Já treinou'], ['Graduado', 'Já é graduado']] },
+  jj_objetivo: { e: 0, l: 'Objetivo', t: 'l', p: 'Qual o principal objetivo?', r: 'Escolher', o: [['Defesa pessoal', 'Defesa pessoal'], ['Condicionamento', 'Saúde e condicionamento'], ['Técnica e graduação', 'Técnica e graduação'], ['Competição', 'Competição'], ['Disciplina e foco', 'Disciplina e foco', 'muito procurado para crianças']] },
+  jj_local: { e: 0, l: 'Local', t: 'b', p: 'Onde prefere treinar?', o: [['Em casa', 'Em casa'], ['Na academia', 'Na academia'], ['Tanto faz', 'Tanto faz']] },
+  jj_frequencia: { e: 0, l: 'Frequência', t: 'b', p: 'Quantas aulas por semana?', o: [['1 por semana', '1 por semana'], ['2 por semana', '2 por semana'], ['3 ou mais', '3 ou mais']] },
   // eventos
   ev_tipo: { e: 0, l: 'Evento', t: 'l', p: 'Que tipo de evento?', r: 'Escolher', o: [['Casamento', 'Casamento'], ['15 anos', '15 anos'], ['Aniversário', 'Aniversário'], ['Evento de empresa', 'Evento de empresa'], ['Formatura', 'Formatura'], ['Outro evento', 'Outro evento']] },
   ev_precisa: { e: 0, l: 'Precisa de', t: 'b', p: 'Do que você precisa?', o: [['Comida', 'Comida'], ['Segurança', 'Segurança'], ['Comida e segurança', 'Os dois']] },
@@ -688,6 +697,7 @@ const FILA = {
   f_vida: ['s_detalhe', 's_dependentes', 's_atual'],
   f_carros: ['car_lado', 'car_modelo', 'car_valor', 'car_pagamento', 'car_prazo'],
   f_conserto: ['cz_aparelho', 'cz_problema', 'cz_onde', 'cz_urgencia'],
+  f_jiujitsu: ['jj_para', 'jj_nivel', 'jj_objetivo', 'jj_local', 'jj_frequencia'],
   f_eventos: ['ev_tipo', 'ev_precisa', 'ev_comida', 'ev_pessoas', 'ev_data'],
   castro: ['c_tipo', 'c_quando', 'c_modalidade', 'k_cidade', 'mais_frentes', 'k_canal', 'ag@reuniao'],
   patrimonio: ['p_patrimonio', 'su_objetivo', 'su_prazo', 'su_queda', 'su_experiencia', 'su_liquidez', 'mais_frentes', 'k_canal', 'ag@reuniao'],
@@ -724,7 +734,7 @@ const TEXTO_BENEFICIO_DIRETO = 'E se o seu assunto for comprar um imóvel: na ú
 const TEXTO_BENEFICIO = 'E na última mensagem você conhece o que só quem compra um imóvel com o Aramis recebe: um benefício que vale apenas para quem conclui o diagnóstico e fecha a compra em até 90 dias. São 5 etapas, cerca de 4 minutos.';
 
 // Responsável de cada frente no time do Aramis (aparece no alerta, no CRM e na pauta interna)
-const RESPONSAVEL = { imoveis: 'Felipe', f_credito_analise: 'Gustavo e Rebeca', f_clareza: 'Aramis', f_protecao: 'Juliane', f_patrimonio: 'Vanius, com Antony e Diullyan', f_fundos: 'Thiago', f_construtora: 'Felipe e Gustavo', f_ia: 'Adelson, com Tixa, Rodrigo e Filipe', f_filhos: 'Marketing (Jornada do Saber)', f_saude: 'Amanda', f_castro: 'Mendes e Rogers', f_empresas: 'Paulo e Gustavo', f_consorcio: 'Gustavo e Rebeca', f_exterior: 'Vanius e Paulo (parceira Avenue)', f_educacao: 'Aramis (turma)', f_moveis: 'Aramis (parceira LA CASA | Italínea)' , f_vida: 'Juliane', f_alavancagem: 'Felipe e Gustavo', f_carros: 'Aramis', f_conserto: 'CAAL Assistência Técnica', f_eventos: 'Aramis (parceiros de segurança e comida)' };
+const RESPONSAVEL = { imoveis: 'Felipe', f_credito_analise: 'Gustavo e Rebeca', f_clareza: 'Aramis', f_protecao: 'Juliane', f_patrimonio: 'Vanius, com Antony e Diullyan', f_fundos: 'Thiago', f_construtora: 'Felipe e Gustavo', f_ia: 'Adelson, com Tixa, Rodrigo e Filipe', f_filhos: 'Marketing (Jornada do Saber)', f_saude: 'Amanda', f_castro: 'Mendes e Rogers', f_empresas: 'Paulo e Gustavo', f_consorcio: 'Gustavo e Rebeca', f_exterior: 'Vanius e Paulo (parceira Avenue)', f_educacao: 'Aramis (turma)', f_moveis: 'Aramis (parceira LA CASA | Italínea)' , f_vida: 'Juliane', f_alavancagem: 'Felipe e Gustavo', f_carros: 'Aramis', f_conserto: 'CAAL Assistência Técnica', f_eventos: 'Aramis (parceiros de segurança e comida)' , f_jiujitsu: 'Aramis (professor parceiro de jiu-jitsu)' };
 
 // ---------- leitura da resposta ----------
 function opcoesDe(id) { const q = Q[id]; if (!q || !q.o) return []; return typeof q.o === 'function' ? q.o() : q.o; }
