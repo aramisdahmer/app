@@ -462,13 +462,13 @@ const Q = {
       ? 'Anotado. Quer incluir mais alguma frente?'
       : 'Antes de terminar: como eu te mostrei no começo, o Aramis também cuida de outras frentes. Quer incluir alguma na conversa com ele?',
     o: [['ver', 'Ver as frentes'], ['nao', 'Não, obrigado']] },
-  mais_frentes_lista: { e: 0, t: 'l', p: 'Toque na frente que quer incluir. Embaixo de cada uma está o que ela faz.', r: 'Ver frentes', o: () => ate10(frentesParaIncluir().sort((a, b) => (b === 'f_moveis' && lead.frente === 'imoveis') - (a === 'f_moveis' && lead.frente === 'imoveis'))).map(opcaoFrente) },
+  mais_frentes_lista: { e: 0, t: 't', p: () => 'Quais assuntos você quer incluir na conversa com o Aramis? Pode escolher vários de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 3\n\n' + frentesParaIncluir().map((k, i) => (i + 1) + '. *' + FRENTES[k] + '*' + (FRENTES_INFO[k] ? ': ' + FRENTES_INFO[k][1] : '')).join('\n'), b: [['nenhuma', 'Nenhuma']] },
   anuncio_imovel: { e: 2, t: 'b', p: 'É este imóvel do anúncio, quer ver parecidos, ou prefere outro imóvel? Se for outro, me conta o que procura e o Aramis separa até 10 opções de casas ou apartamentos para você.', o: [['este', 'Este imóvel'], ['parecidos', 'Este e parecidos'], ['outro', 'Quero ver outro']] },
   local: { e: 2, t: 'l', p: 'Onde você quer o imóvel?', r: 'Escolher cidade', o: CIDADES },
   local_sc: { e: 2, t: 'l', p: 'Em qual cidade de Santa Catarina?', r: 'Escolher cidade', o: CIDADES_SC },
   local_txt: { e: 2, t: 't', p: () => lead.ficha.local === 'Outro estado' ? 'Qual cidade e estado? Por exemplo: Curitiba, PR' : 'Qual cidade?' },
   bairro_txt: { e: 2, t: 't', p: () => 'Escreva o bairro' + (lead.ficha.local && CONFIG.bairros[lead.ficha.local] ? ' de ' + lead.ficha.local : '') + ' que você quer. Se forem vários, separe por vírgula.' },
-  bairros: { e: 2, t: 'l', p: () => (lead.ficha._bairros || []).length ? 'Qual outra região de ' + lead.ficha.local + '?' : 'Qual região de ' + lead.ficha.local + ' você prefere? Escolha uma; depois você pode incluir outras.', r: 'Escolher bairro', o: () => [['__escrever', '✍️ Escrever o bairro', 'se não estiver na lista']].concat((lead.ficha._bairros || []).length ? [] : [['Tanto faz', 'Tanto faz / vários']], (CONFIG.bairros[lead.ficha.local] || []).filter(b => !(lead.ficha._bairros || []).includes(b)).map(b => [b, b])) },
+  bairros: { e: 2, t: 't', p: () => { const l = CONFIG.bairros[lead.ficha.local] || []; return l.length ? 'Quais bairros de ' + lead.ficha.local + ' você prefere? Pode escolher todos de uma vez: responda com os números, separados por vírgula. Por exemplo: 2, 5, 9\n\nSe o bairro não estiver na lista, escreva o nome.\n\n' + listaNumerada(l) : 'Quais bairros de ' + (lead.ficha.local_outro || lead.ficha.local) + ' você prefere? Escreva todos de uma vez, separados por vírgula.'; }, b: [['tanto_faz', 'Tanto faz']] },
   bairros_mais: { e: 2, t: 'b', p: () => 'Anotado: ' + lead.ficha._bairros.join(', ') + '. Quer incluir outra região?', o: [['sim', 'Incluir outra'], ['nao', 'É só isso']] },
   tipo: { e: 2, t: 'l', p: 'Qual tipo de imóvel?', r: 'Escolher', o: [['Apartamento', 'Apartamento'], ['Casa', 'Casa'], ['Casa em condomínio', 'Casa em condomínio'], ['Cobertura', 'Cobertura'], ['Casa ou apartamento', 'Tanto faz: casa ou apto'], ['Sala comercial', 'Sala comercial'], ['Terreno', 'Terreno']] },
   dorms: { e: 2, t: 'b', p: 'Quantos dormitórios?', o: [['1', '1 dormitório'], ['2', '2 dormitórios'], ['3+', '3 ou mais']] },
@@ -588,7 +588,7 @@ const Q = {
   // compra e venda de carros
   car_lado: { e: 0, l: 'Carro', t: 'l', p: 'Sobre carros, o que você quer fazer?', r: 'Escolher', o: [['Comprar', 'Comprar um carro'], ['Trocar', 'Comprar e vender o meu', 'vender o seu e comprar outro'], ['Vender', 'Vender o meu carro'], ['Alugar', 'Alugar o meu carro', 'colocar o seu carro para alugar']] },
   car_anuncio: { e: 0, l: 'Carro do anúncio', t: 'b', p: () => 'Você veio pelo anúncio' + (lead.anuncio && lead.anuncio.headline ? ' *' + lead.anuncio.headline + '*' : ' do carro à venda') + '.\n\nÉ esse carro que você procura? Toque em "Ver outras marcas" para conhecer as marcas com que o Aramis trabalha e, se quiser, incluir outra.', o: [['este', 'É esse carro'], ['os_dois', 'Esse e outras marcas'], ['marcas', 'Ver outras marcas']] },
-  car_marcas: { e: 0, l: 'Marcas de interesse', t: 'l', p: () => (lead.ficha._marcas || []).length ? 'Qual outra marca?' : 'Estas são as marcas com que o Aramis trabalha. Qual te interessa? Depois você pode incluir outras.', r: 'Ver marcas', o: () => MARCAS.filter(m => !(lead.ficha._marcas || []).includes(m)).map(m => [m, m]) },
+  car_marcas: { e: 0, l: 'Marcas de interesse', t: 't', p: () => 'Estas são as marcas com que o Aramis trabalha. Quais te interessam? Pode escolher várias de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 4, 13\n\n' + listaNumerada(MARCAS.filter(m => m !== 'Outra marca')) + '\n\nSe for outra marca, escreva o nome.', b: [['qualquer', 'Qualquer marca']] },
   car_marcas_mais: { e: 0, t: 'b', p: () => 'Anotado: ' + lead.ficha._marcas.join(', ') + '. Quer incluir outra marca?', o: [['sim', 'Incluir outra'], ['nao', 'É só isso']] },
   car_modelo: { e: 0, l: 'Modelo que procura', t: 't', p: 'Tem algum modelo e ano em mente? Escreva do seu jeito. Por exemplo: Corolla 2020 ou SUV até 2022.', b: [['depois', 'Ainda não sei']] },
   car_meu: { e: 0, l: 'Carro do cliente', t: 't', p: () => (lead.ficha.car_lado === 'Trocar' ? 'Agora o seu carro, que entra na troca. Me passe a marca, o modelo' : 'Qual é o seu carro? Me passe a marca, o modelo') + ', ano e quilometragem. Por exemplo: Onix 2019, 60 mil km. Pode mandar fotos também.', b: [['depois', 'Explico na conversa']] },
@@ -749,6 +749,20 @@ const RESPONSAVEL = { imoveis: 'Felipe', f_credito_analise: 'Gustavo e Rebeca', 
 // ---------- leitura da resposta ----------
 function opcoesDe(id) { const q = Q[id]; if (!q || !q.o) return []; return typeof q.o === 'function' ? q.o() : q.o; }
 function rotulo(id, valor) { const op = opcoesDe(id).find(o => o[0] === valor); return op ? op[1] : valor; }
+// escolha múltipla: aceita números da lista (1, 3, 5), nomes da lista e, se livre=true, nomes fora da lista
+function escolhaMultipla(valor, itens, livre) {
+  const t = String(valor || ''), tl = t.toLowerCase(), esc = [];
+  (tl.match(/\d+/g) || []).forEach(n => { const x = itens[+n - 1]; if (x && !esc.includes(x)) esc.push(x); });
+  itens.forEach(x => { if (x.length > 2 && new RegExp('(^|[^a-zà-ÿ])' + x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-zà-ÿ])').test(tl) && !esc.includes(x)) esc.push(x); });
+  if (livre) t.split(/,|;|\n|\be\b/).map(x => x.trim()).filter(x => x && !/^\d+$/.test(x) && !itens.some(i => i.toLowerCase() === x.toLowerCase())).forEach(x => {
+    // nome parcial ("Moinhos") vira o item da lista ("Moinhos de Vento")
+    const xl = x.toLowerCase(), par = x.length >= 4 ? itens.filter(i => i.toLowerCase().startsWith(xl)) : [];
+    const v = par.length === 1 ? par[0] : x;
+    if (!esc.some(e => e.toLowerCase() === v.toLowerCase())) esc.push(v);
+  });
+  return esc;
+}
+const listaNumerada = itens => itens.map((x, i) => (i + 1) + '. ' + x).join('\n');
 function textoPergunta(id) { const q = Q[id]; return typeof q.p === 'function' ? q.p() : q.p; }
 
 function respostaValida(id) {
@@ -780,7 +794,12 @@ function perguntar(id) {
   const topo = etapa ? parte + 'Etapa ' + etapa + ' de 5 · ' + ETAPAS[etapa - 1] : null;
   const corpo = textoPergunta(id);
   if (q.t === 'loc') { pedirLocalizacao((topo ? topo + '\n\n' : '') + corpo); botoes('Se preferir, o endereço fica para a ligação com o Aramis.', [['depois', 'Informo na ligação']]); }
-  else if (q.t === 't' && q.b) botoes((topo ? topo + '\n\n' : '') + corpo, q.b);
+  else if (q.t === 't' && q.b) {
+    const full = (topo ? topo + '\n\n' : '') + corpo;
+    // corpo de botões tem limite de 1024 caracteres: listas longas vão em texto, e os botões logo abaixo
+    if (full.length > 1000) { texto(full); botoes('Responda acima com os números ou toque abaixo:', q.b); }
+    else botoes(full, q.b);
+  }
   else if (q.t === 't') texto((topo ? topo + '\n\n' : '') + corpo);
   else if (q.t === 'b') botoes(corpo, opcoesDe(id), topo);
   else {
@@ -849,7 +868,7 @@ function pular(id) {
   const compraCarro = ['Comprar', 'Trocar'].includes(f.car_lado);
   if (id === 'car_pagamento' && !compraCarro) return true;
   if (id === 'car_anuncio' && (!compraCarro || !(lead.origem === 'anuncio' && f._frente_anuncio === 'f_carros'))) return true;
-  if (id === 'car_marcas' && (!compraCarro || f.car_anuncio === 'este' || (f._marcas || []).length && !f._mais_marca)) return true;
+  if (id === 'car_marcas' && (!compraCarro || f.car_anuncio === 'este' || (f._marcas || []).length)) return true;
   if (id === 'car_modelo' && (!compraCarro || f.car_anuncio === 'este')) return true;
   if (id === 'car_meu' && f.car_lado === 'Comprar') return true;
   if (['car_aluguel', 'car_uso_aluguel'].includes(id) && f.car_lado !== 'Alugar') return true;
@@ -912,11 +931,15 @@ function aposResposta(id, valor) {
     case 'mais_frentes':
       if (valor === 'ver' && frentesParaIncluir().length) inserir(['mais_frentes_lista']);
       return;
-    case 'mais_frentes_lista':
-      f.frentes_extra = [...new Set((f.frentes_extra || []).concat(valor))];
-      if (f.frentes_extra.length < 8 && frentesParaIncluir().length) inserir(['mais_frentes']);
-      else texto('Anotado. Esses assuntos entram na pauta da sua reunião com o Aramis.');
+    case 'mais_frentes_lista': {
+      if (/nenhum/i.test(valor)) return;
+      const ks = frentesParaIncluir(), nomes = ks.map(k => FRENTES[k]);
+      const esc = escolhaMultipla(valor, nomes, false).map(n => ks[nomes.indexOf(n)]);
+      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula.'); inserir(['mais_frentes_lista']); return; }
+      f.frentes_extra = [...new Set((f.frentes_extra || []).concat(esc))];
+      texto('Anotado: ' + esc.map(k => minuscula(k)).join(', ') + '. Esses assuntos entram na pauta da sua conversa com o Aramis.');
       return;
+    }
     case 'avista_proposta':
       if (valor === 'proposta' && temImovelAnuncio()) inserir(['proposta_valor', 'proposta_chance']);
       return;
@@ -960,14 +983,14 @@ function aposResposta(id, valor) {
     case 'local':
       f._bairros = []; f.bairros = null; f.local_outro = null;
       return;
-    case 'car_marcas':
-      f._mais_marca = false;
-      f._marcas = [...new Set((f._marcas || []).concat(valor))]; f.car_marcas = f._marcas.join(', ');
-      if (valor !== 'Outra marca' && MARCAS.some(m => !f._marcas.includes(m)) && f._marcas.length < 6) inserir(['car_marcas_mais']);
+    case 'car_marcas': {
+      if (/qualquer|tanto faz|todas/i.test(valor)) { f._marcas = ['Qualquer marca']; f.car_marcas = 'Qualquer marca'; return; }
+      const esc = escolhaMultipla(valor, MARCAS.filter(m => m !== 'Outra marca'), true);
+      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula, ou escreva o nome da marca.'); inserir(['car_marcas']); return; }
+      f._marcas = esc; f.car_marcas = esc.join(', ');
+      texto('Anotado: ' + f.car_marcas + '.');
       return;
-    case 'car_marcas_mais':
-      if (valor === 'sim') { f._mais_marca = true; inserir(['car_marcas']); }
-      return;
+    }
     case 'local_sc':
       f.local = valor; f._uf = 'SC';
       return;
@@ -983,11 +1006,14 @@ function aposResposta(id, valor) {
       if (f._bairros.length < 6) inserir(['bairros_mais']);
       return;
     }
-    case 'bairros':
-      if (valor === '__escrever') { inserir(['bairro_txt']); return; }
-      f._bairros = (f._bairros || []).concat(valor); f.bairros = f._bairros.join(', ');
-      if (valor !== 'Tanto faz' && f._bairros.length < 6) inserir(['bairros_mais']);
+    case 'bairros': {
+      if (/tanto faz|qualquer|todos/i.test(valor)) { f._bairros = ['Tanto faz']; f.bairros = 'Tanto faz'; return; }
+      const esc = escolhaMultipla(valor, CONFIG.bairros[f.local] || [], true);
+      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula, ou escreva os nomes dos bairros.'); inserir(['bairros']); return; }
+      f._bairros = esc; f.bairros = esc.join(', ');
+      texto('Anotado: ' + f.bairros + '.');
       return;
+    }
     case 'bairros_mais':
       if (valor === 'sim') inserir(['bairros']);
       return;
@@ -1462,8 +1488,11 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
     const deImovel = lead.origem === 'anuncio' && (!lead.frente || lead.frente === 'imoveis');
     const daFrente = (lead.origem === 'anuncio' && !deImovel) || (lead.origem === 'site' && lead.frente && lead.frente !== 'imoveis');
     // 1ª mensagem: o objetivo do Aramis (e, só para imóvel, a curiosidade do benefício)
-    if (daFrente && textoFrente(lead.frente)) texto('Olá! Aqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest. Sou eu quem faz o seu diagnóstico.\n\n' + textoFrente(lead.frente));
-    else texto('Olá! Aqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + (deImovel ? ' e consultor imobiliário' : '') + '. Sou eu quem faz o seu diagnóstico.\n\n' +
+    // saudação curta primeiro; o conteúdo vem na mensagem seguinte
+    const pn = lead.nome ? lead.nome.trim().split(' ')[0] : '';
+    texto('Olá' + (pn && /^[A-Za-zÀ-ÿ'-]{2,}$/.test(pn) ? ', ' + pn[0].toUpperCase() + pn.slice(1).toLowerCase() : '') + '! Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + (deImovel ? ' e consultor imobiliário' : '') + '. Sou eu quem faz o seu diagnóstico.');
+    if (daFrente && textoFrente(lead.frente)) texto(textoFrente(lead.frente));
+    else texto(
       'O objetivo do Aramis é ajudar pessoas e empresas a construir e preservar patrimônio.\n\n' +
       (deImovel
         ? 'Muita gente compra um imóvel no calor do momento, contando que vai ter a mesma renda pelos próximos 30 anos. Aqui a conta vem antes, para a compra caber hoje e continuar cabendo amanhã.\n\nPor que vale responder tudo: cada resposta substitui uma ligação e evita uma visita perdida. Quem conclui o diagnóstico tem retorno pessoal do Aramis com prioridade.\n\n' + TEXTO_BENEFICIO
