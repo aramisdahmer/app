@@ -103,8 +103,8 @@ async function avisar(c: Record<string, any>, texto: string, telCliente: string,
 // ---------- CRM: o robô grava na caixa de entrada; o CRM puxa sozinho ----------
 const AREA_FRENTE: Record<string, string> = { imoveis: "urban", f_construtora: "urban", f_moveis: "urban", f_credito_analise: "urban", f_consorcio: "urban", f_fgts: "urban",
   f_patrimonio: "safra", f_fundos: "safra", f_exterior: "safra", f_protecao: "safra", f_saude: "safra", f_empresas: "safra", f_clareza: "safra",
-  f_castro: "castro", f_ia: "verticia", f_educacao: "cursos", f_filhos: "cursos" };
-const SERV_FRENTE: Record<string, string> = { f_moveis: "moveis_planejados", f_patrimonio: "inv_safra", f_exterior: "inv_exterior", f_fundos: "fundo_exclusivo", f_protecao: "seguro_vida", f_saude: "saude_emp", f_ia: "ia_empresa", f_empresas: "mna" };
+  f_castro: "castro", f_ia: "verticia", f_educacao: "cursos", f_filhos: "cursos", f_alavancagem: "urban", f_vida: "safra" };
+const SERV_FRENTE: Record<string, string> = { f_moveis: "moveis_planejados", f_patrimonio: "inv_safra", f_exterior: "inv_exterior", f_fundos: "fundo_exclusivo", f_protecao: "seguro_vida", f_saude: "saude_emp", f_ia: "ia_empresa", f_empresas: "mna", f_vida: "seguro_vida" };
 const SERV_OBJ: Record<string, string[]> = { comprar: ["imovel_compra"], vender_comprar: ["imovel_venda", "imovel_compra"], vender: ["imovel_venda"], alugar_prop: ["imovel_locacao"], alugar_morar: ["imovel_locacao"], patrimonio: ["inv_safra"] };
 
 function atvDeToque(t: any) {
