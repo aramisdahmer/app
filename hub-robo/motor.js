@@ -586,12 +586,16 @@ const Q = {
   fi_acao: { e: 0, l: 'Quer', t: 'b', p: 'Como prefere seguir?', o: [['Cadastrar agora', 'Quero começar'], ['Conhecer antes', 'Conhecer antes'], ['Tirar dúvidas', 'Tirar dúvidas']] },
   fi_idades: { e: 0, l: 'Idade das crianças', t: 'l', p: 'Qual a idade das crianças?', r: 'Escolher', o: [['0 a 3 anos', '0 a 3 anos'], ['4 a 7 anos', '4 a 7 anos'], ['8 a 12 anos', '8 a 12 anos'], ['13 anos ou mais', '13 anos ou mais'], ['Idades variadas', 'Idades variadas']] },
   // compra e venda de carros
-  car_lado: { e: 0, l: 'Carro', t: 'b', p: 'Sobre carros, você quer…', o: [['Comprar', 'Comprar um carro'], ['Vender', 'Vender o meu carro'], ['Trocar', 'Trocar de carro']] },
+  car_lado: { e: 0, l: 'Carro', t: 'l', p: 'Sobre carros, o que você quer fazer?', r: 'Escolher', o: [['Comprar', 'Comprar um carro'], ['Trocar', 'Comprar e vender o meu', 'vender o seu e comprar outro'], ['Vender', 'Vender o meu carro'], ['Alugar', 'Alugar o meu carro', 'colocar o seu carro para alugar']] },
   car_anuncio: { e: 0, l: 'Carro do anúncio', t: 'b', p: () => 'Você veio pelo anúncio' + (lead.anuncio && lead.anuncio.headline ? ' *' + lead.anuncio.headline + '*' : ' do carro à venda') + '.\n\nÉ esse carro que você procura? Toque em "Ver outras marcas" para conhecer as marcas com que o Aramis trabalha e, se quiser, incluir outra.', o: [['este', 'É esse carro'], ['os_dois', 'Esse e outras marcas'], ['marcas', 'Ver outras marcas']] },
   car_marcas: { e: 0, l: 'Marcas de interesse', t: 'l', p: () => (lead.ficha._marcas || []).length ? 'Qual outra marca?' : 'Estas são as marcas com que o Aramis trabalha. Qual te interessa? Depois você pode incluir outras.', r: 'Ver marcas', o: () => MARCAS.filter(m => !(lead.ficha._marcas || []).includes(m)).map(m => [m, m]) },
   car_marcas_mais: { e: 0, t: 'b', p: () => 'Anotado: ' + lead.ficha._marcas.join(', ') + '. Quer incluir outra marca?', o: [['sim', 'Incluir outra'], ['nao', 'É só isso']] },
-  car_modelo: { e: 0, l: 'Modelo', t: 't', p: () => lead.ficha.car_lado === 'Vender' ? 'Qual é o seu carro? Marca, modelo, ano e quilometragem. Por exemplo: Onix 2019, 60 mil km.' : 'Tem algum modelo e ano em mente? Escreva do seu jeito. Por exemplo: Corolla 2020 ou SUV até 2022.', b: [['depois', 'Ainda não sei']] },
-  car_valor: { e: 0, l: 'Faixa de valor', t: 'l', p: () => lead.ficha.car_lado === 'Vender' ? 'Por quanto você quer vender, mais ou menos?' : 'Quanto quer investir no carro?', r: 'Escolher', o: [['Até R$ 50 mil', 'Até R$ 50 mil'], ['R$ 50 a 100 mil', 'R$ 50 a 100 mil'], ['R$ 100 a 200 mil', 'R$ 100 a 200 mil'], ['Acima de R$ 200 mil', 'Acima de R$ 200 mil'], ['Quero avaliação', 'Quero uma avaliação']] },
+  car_modelo: { e: 0, l: 'Modelo que procura', t: 't', p: 'Tem algum modelo e ano em mente? Escreva do seu jeito. Por exemplo: Corolla 2020 ou SUV até 2022.', b: [['depois', 'Ainda não sei']] },
+  car_meu: { e: 0, l: 'Carro do cliente', t: 't', p: () => (lead.ficha.car_lado === 'Trocar' ? 'Agora o seu carro, que entra na troca. Me passe a marca, o modelo' : 'Qual é o seu carro? Me passe a marca, o modelo') + ', ano e quilometragem. Por exemplo: Onix 2019, 60 mil km. Pode mandar fotos também.', b: [['depois', 'Explico na conversa']] },
+  __x: { p: ', ano e quilometragem. Por exemplo: Onix 2019, 60 mil km. Pode mandar fotos também.', b: [['depois', 'Explico na conversa']] },
+  car_aluguel: { e: 0, l: 'Aluguel pretendido', t: 'l', p: 'Quanto você quer receber por mês com o aluguel?', r: 'Escolher', o: [['Até R$ 1.500', 'Até R$ 1.500 por mês'], ['R$ 1.500 a 3.000', 'R$ 1.500 a 3.000'], ['R$ 3.000 a 5.000', 'R$ 3.000 a 5.000'], ['Acima de R$ 5.000', 'Acima de R$ 5.000'], ['Quero avaliação', 'Quero uma avaliação']] },
+  car_uso_aluguel: { e: 0, l: 'Alugar para', t: 'b', p: 'Para quem você prefere alugar?', o: [['Motorista de aplicativo', 'Motorista de app'], ['Particular', 'Uso particular'], ['Tanto faz', 'Tanto faz']] },
+  car_valor: { e: 0, l: 'Faixa de valor', t: 'l', p: () => lead.ficha.car_lado === 'Vender' ? 'Por quanto você quer vender o seu carro, mais ou menos?' : 'Quanto quer investir no carro novo?', r: 'Escolher', o: [['Até R$ 50 mil', 'Até R$ 50 mil'], ['R$ 50 a 100 mil', 'R$ 50 a 100 mil'], ['R$ 100 a 200 mil', 'R$ 100 a 200 mil'], ['Acima de R$ 200 mil', 'Acima de R$ 200 mil'], ['Quero avaliação', 'Quero uma avaliação']] },
   car_pagamento: { e: 0, l: 'Pagamento', t: 'l', p: 'Como pretende pagar?', r: 'Escolher', o: [['À vista', 'À vista'], ['Financiamento', 'Financiamento'], ['Consórcio', 'Consórcio'], ['Carro na troca', 'Meu carro na troca'], ['Ainda não sei', 'Ainda não sei']] },
   car_prazo: { e: 0, l: 'Prazo', t: 'b', p: 'Para quando?', o: [['Até 30 dias', 'Até 30 dias'], ['Até 3 meses', 'Até 3 meses'], ['Sem pressa', 'Sem pressa']] },
   // conserto de eletrodomésticos
@@ -700,7 +704,7 @@ const FILA = {
   f_moveis: ['mv_ambientes', 'mv_imovel', 'mv_quando', 'mv_valor', 'mv_planta'],
   f_filhos: ['fi_quantos', 'fi_idades', 'fi_aprender', 'fi_acao'],
   f_vida: ['s_detalhe', 's_coberturas', 's_dependentes', 's_atual'],
-  f_carros: ['car_lado', 'car_anuncio', 'car_marcas', 'car_modelo', 'car_valor', 'car_pagamento', 'car_prazo'],
+  f_carros: ['car_lado', 'car_anuncio', 'car_marcas', 'car_modelo', 'car_meu', 'car_aluguel', 'car_uso_aluguel', 'car_valor', 'car_pagamento', 'car_prazo'],
   f_conserto: ['cz_aparelho', 'cz_problema', 'cz_onde', 'cz_urgencia'],
   f_jiujitsu: ['jj_para', 'jj_nivel', 'jj_objetivo', 'jj_local', 'jj_frequencia'],
   f_eventos: ['ev_tipo', 'ev_precisa', 'ev_comida', 'ev_pessoas', 'ev_data'],
@@ -842,11 +846,14 @@ function pular(id) {
   if (id === 'local_txt' && (!['Outra cidade do RS', 'Outro estado', 'Outra cidade de SC'].includes(f.local) || f.local_outro)) return true;
   if (id === 'uso' && f.uso) return true;
   if (id === 'ev_comida' && f.ev_precisa === 'Segurança') return true;
-  if (id === 'car_pagamento' && f.car_lado === 'Vender') return true;
-  if (id === 'car_anuncio' && (f.car_lado === 'Vender' || !(lead.origem === 'anuncio' && f._frente_anuncio === 'f_carros'))) return true;
-  if (id === 'car_marcas' && (f.car_lado === 'Vender' || f.car_anuncio === 'este' || (f._marcas || []).length && !f._mais_marca)) return true;
-  if (id === 'car_modelo' && f.car_anuncio === 'este') return true;
-  if (id === 'car_valor' && f.car_anuncio === 'este') return true;
+  const compraCarro = ['Comprar', 'Trocar'].includes(f.car_lado);
+  if (id === 'car_pagamento' && !compraCarro) return true;
+  if (id === 'car_anuncio' && (!compraCarro || !(lead.origem === 'anuncio' && f._frente_anuncio === 'f_carros'))) return true;
+  if (id === 'car_marcas' && (!compraCarro || f.car_anuncio === 'este' || (f._marcas || []).length && !f._mais_marca)) return true;
+  if (id === 'car_modelo' && (!compraCarro || f.car_anuncio === 'este')) return true;
+  if (id === 'car_meu' && f.car_lado === 'Comprar') return true;
+  if (['car_aluguel', 'car_uso_aluguel'].includes(id) && f.car_lado !== 'Alugar') return true;
+  if (id === 'car_valor' && (f.car_lado === 'Alugar' || f.car_anuncio === 'este')) return true;
   if (id === 's_dependentes' && f.s_tipo !== 'Seguro de vida') return true;
   if (id === 's_coberturas' && f.s_tipo !== 'Seguro de vida') return true;
   if (id === 'ag@reuniao' && f.k_canal === 'visita') return true;
