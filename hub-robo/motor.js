@@ -61,7 +61,7 @@ const FRENTES_INFO = {
   f_exterior: ['Investimentos no exterior', 'conta em dólar, ações e ETFs americanos, com corretora parceira.', 'Investir no exterior'],
   f_educacao: ['Turma de investimentos', '8 semanas para aprender a investir sozinho, com a metodologia do Aramis.', 'Aprender a investir'],
   f_consorcio: ['Consórcio', 'carta nova para imóvel ou carro, compra e venda de carta contemplada.', 'Consórcio'],
-  f_vida: ['Seguro de vida', 'proteção da renda da família, doenças graves, invalidez e sucessão sem inventário.', 'Seguro de vida'],
+  f_vida: ['Seguro de vida', 'cobertura em vida (câncer e outras doenças graves, acidentes, afastamento) e para a família, fora do inventário.', 'Seguro de vida'],
   f_protecao: ['Seguro auto, residencial e previdência', 'seguro do carro e da casa, e previdência privada.', 'Seguro auto, casa, prev.'],
   f_carros: ['Compra e venda de carros', 'comprar, vender ou trocar o seu carro, com avaliação e financiamento.', 'Carros: comprar/vender'],
   f_construtora: ['Construtoras', 'crédito, estruturação e venda de empreendimentos.', 'Sou construtora'],
@@ -412,7 +412,7 @@ const ABERTURA = {
   f_empresas: ['Vender ou comprar uma empresa exige preço justo e sigilo. O nome da empresa só é revelado a compradores com capacidade comprovada e depois de um acordo de confidencialidade.', 'a faixa de valor e os próximos passos da negociação, com sigilo', 'decisao'],
   f_educacao: ['A turma tem 8 semanas, com aulas ao vivo, para você aprender a investir sozinho com a metodologia do Aramis. O investimento é de R$ 1.000, à vista ou parcelado no cartão.', 'a indicação se a turma é para o seu nível e as datas da próxima', 'decisao'],
   f_filhos: ['A Jornada do Saber é um jeito único de ensinar os seus filhos: violão, teclado, idiomas, matemática, leitura, xadrez e muito mais, no ritmo de cada criança e com você junto.', 'o caminho indicado para a idade e o interesse de cada criança', null],
-  f_vida: ['Seguro de vida é o ponto de partida de quem fica. Se você faltar, a sua família recebe o valor em poucos dias e ganha tempo: tempo para reorganizar a rotina, manter as contas em dia e decidir com calma, sem vender bens às pressas.\n\n*O que é o inventário:* é o processo, na Justiça ou em cartório, que transfere os bens de quem faleceu para os herdeiros. Enquanto ele não termina, imóveis, carros e investimentos ficam travados. Para concluir, a família precisa pagar o imposto sobre a herança (ITCMD), custas e advogado, e isso pode levar meses ou, na Justiça, anos.\n\nO seguro de vida não entra no inventário: o valor vai direto para quem você escolheu e pode pagar esses custos. Também pode cobrir invalidez e doenças graves, para proteger a renda enquanto você está vivo. O Aramis compara coberturas e preço, inclusive do seguro que você já tem.', 'o comparativo de cobertura e preço para a sua família', 'decisao'],
+  f_vida: ['O seguro de vida protege você em vida e protege quem fica.\n\n*Em vida, enquanto você está aqui:*\n• *Doenças graves:* diagnóstico de câncer, infarto, AVC e outras doenças cobertas paga um valor de uma vez, para o tratamento ou para manter a renda.\n• *Acidentes:* invalidez total ou parcial por acidente, fraturas e cirurgias.\n• *Afastamento do trabalho:* diária por incapacidade temporária (DIT) para quem é autônomo ou profissional liberal e não pode parar.\n• *Internação:* diária por dia de hospital.\n\n*Para quem fica:* é o ponto de partida da família. O valor chega em poucos dias e dá tempo para reorganizar a rotina, manter as contas em dia e decidir com calma, sem vender bens às pressas.\n\n*O que é o inventário:* é o processo, na Justiça ou em cartório, que transfere os bens de quem faleceu para os herdeiros. Enquanto ele não termina, imóveis, carros e investimentos ficam travados, e a família precisa pagar o imposto sobre a herança (ITCMD), custas e advogado. Pode levar meses ou, na Justiça, anos. O seguro de vida não entra no inventário: o valor vai direto para quem você escolheu e pode pagar esses custos.\n\nAs coberturas e os valores variam por seguradora e são montados para o seu caso. O Aramis compara as opções, inclusive o seguro que você já tem.', 'o comparativo de coberturas e preço para você e a sua família', 'decisao'],
   f_alavancagem: ['*Alavancagem patrimonial com financiamento imobiliário*\n\nTrês movimentos:\n1. *Comprar abaixo do valor de mercado*, com financiamento.\n2. *Morar no imóvel*: a parcela ocupa o lugar do aluguel e amortiza uma dívida sua, não o patrimônio de outra pessoa.\n3. *Vender pelo valor de mercado*, quitar o saldo do banco e usar a diferença como entrada do próximo imóvel.\n\nO que decide se funciona é a conta, feita antes da compra: desconto real sobre o valor de mercado, ITBI e cartório, custo do financiamento, prazo de venda e imposto sobre o ganho.', 'a conta do primeiro ciclo: quanto o banco te empresta, o desconto mínimo que faz a operação fechar e o imóvel indicado', 'chave'],
   f_carros: ['Comprar ou vender carro sem perder dinheiro exige preço justo e segurança no pagamento. O Aramis avalia o carro, busca as opções e cuida do financiamento ou do consórcio.', 'a avaliação e o caminho para a sua compra, venda ou troca', 'decisao'],
   f_conserto: ['Conserto de máquina de lavar, lava e seca, televisor, micro-ondas e outros eletrodomésticos, com técnico parceiro de confiança e orçamento antes de qualquer serviço.', 'o orçamento e o melhor horário para o técnico', null],
@@ -561,9 +561,10 @@ const Q = {
   cr_valor: { e: 0, l: 'Valor', t: 'l', p: 'De quanto você precisa, mais ou menos?', r: 'Escolher', o: [['Até R$ 100 mil', 'Até R$ 100 mil'], ['R$ 100 a 300 mil', 'R$ 100 a 300 mil'], ['R$ 300 mil a 1 mi', 'R$ 300 mil a 1 mi'], ['Acima de R$ 1 mi', 'Acima de R$ 1 mi']] },
   cr_renda: { e: 0, l: 'Renda mensal', t: 'l', p: 'Qual a renda bruta mensal (sua, do casal ou da empresa)?', r: 'Escolher', o: [['Até R$ 5 mil', 'Até R$ 5 mil'], ['R$ 5 a 10 mil', 'R$ 5 a 10 mil'], ['R$ 10 a 30 mil', 'R$ 10 a 30 mil'], ['Acima de R$ 30 mil', 'Acima de R$ 30 mil']] },
   cr_para: { e: 0, l: 'Para quê', t: 'l', p: 'Para que é o crédito?', r: 'Escolher', o: [['Comprar imóvel', 'Comprar um imóvel'], ['Quitar dívidas caras', 'Trocar dívidas caras'], ['Reforma ou construção', 'Reforma ou construção'], ['Investir na empresa', 'Investir na empresa'], ['Outro objetivo', 'Outro objetivo']] },
-  s_tipo: { e: 0, l: 'Seguro', t: 'l', p: 'Qual proteção você procura?', r: 'Escolher', o: [['Seguro de vida', 'Seguro de vida', 'renda e proteção para quem depende de você'], ['Seguro do carro', 'Seguro do carro'], ['Seguro residencial', 'Seguro residencial'], ['Previdência', 'Previdência privada', 'aposentadoria e sucessão sem inventário'], ['Mais de um', 'Mais de um destes']] },
+  s_tipo: { e: 0, l: 'Seguro', t: 'l', p: 'Qual proteção você procura?', r: 'Escolher', o: [['Seguro de vida', 'Seguro de vida', 'em vida (doenças graves, acidentes) e para a família'], ['Seguro do carro', 'Seguro do carro'], ['Seguro residencial', 'Seguro residencial'], ['Previdência', 'Previdência privada', 'aposentadoria e sucessão sem inventário'], ['Mais de um', 'Mais de um destes']] },
   s_detalhe: { e: 0, l: 'Detalhe', t: 'l', r: 'Escolher', p: () => ({ 'Seguro do carro': 'Qual o valor do carro, mais ou menos?', 'Seguro residencial': 'Qual o valor do imóvel a proteger?', 'Seguro de vida': 'Qual a sua idade?', 'Previdência': 'Quanto gostaria de guardar por mês?' }[lead.ficha.s_tipo] || 'Qual a sua idade?'),
     o: () => ({ 'Seguro do carro': [['Até R$ 50 mil', 'Até R$ 50 mil'], ['R$ 50 a 100 mil', 'R$ 50 a 100 mil'], ['R$ 100 a 200 mil', 'R$ 100 a 200 mil'], ['Acima de R$ 200 mil', 'Acima de R$ 200 mil']], 'Seguro residencial': FAIXA_VALOR.map(([a, b]) => [b, b]), 'Previdência': [['Até R$ 500', 'Até R$ 500'], ['R$ 500 a 1.500', 'R$ 500 a 1.500'], ['R$ 1.500 a 5.000', 'R$ 1.500 a 5.000'], ['Acima de R$ 5.000', 'Acima de R$ 5.000']] }[lead.ficha.s_tipo] || [['Até 30 anos', 'Até 30 anos'], ['31 a 45 anos', '31 a 45 anos'], ['46 a 60 anos', '46 a 60 anos'], ['Acima de 60', 'Acima de 60 anos']]) },
+  s_coberturas: { e: 0, l: 'Coberturas de interesse', t: 'l', p: 'O que é mais importante para você no seguro de vida?', r: 'Escolher', o: [['Tudo', 'Proteção completa', 'em vida e para a família'], ['Doenças graves', 'Doenças graves', 'câncer, infarto, AVC e outras'], ['Acidentes', 'Acidentes', 'invalidez, fraturas e cirurgias'], ['Afastamento', 'Afastamento do trabalho', 'diária por incapacidade temporária'], ['Família e inventário', 'Família e inventário', 'renda para quem fica e custos da herança'], ['Ainda não sei', 'Ainda não sei']] },
   s_dependentes: { e: 0, l: 'Dependentes', t: 'b', p: 'Quantas pessoas dependem da sua renda?', o: [['Nenhuma', 'Nenhuma'], ['1 a 2', '1 a 2'], ['3 ou mais', '3 ou mais']] },
   s_atual: { e: 0, l: 'Seguro atual', t: 'b', p: 'Você já tem esse seguro hoje?', o: [['Não tenho', 'Não tenho'], ['Tenho, quero comparar', 'Tenho, comparar'], ['Vence em breve', 'Vence em breve']] },
   co_porte: { e: 0, l: 'Porte', t: 'l', p: 'Qual o porte da construtora ou do empreendimento?', r: 'Escolher', o: [['Obra única', 'Obra única ou casas'], ['Até 50 unidades', 'Até 50 unidades'], ['50 a 200 unidades', '50 a 200 unidades'], ['Mais de 200 unidades', 'Mais de 200 unidades']] },
@@ -694,7 +695,7 @@ const FILA = {
   f_educacao: ['ed_nivel', 'ed_interesse', 'ed_formato'],
   f_moveis: ['mv_ambientes', 'mv_imovel', 'mv_quando', 'mv_valor', 'mv_planta'],
   f_filhos: ['fi_quantos', 'fi_idades', 'fi_aprender', 'fi_acao'],
-  f_vida: ['s_detalhe', 's_dependentes', 's_atual'],
+  f_vida: ['s_detalhe', 's_coberturas', 's_dependentes', 's_atual'],
   f_carros: ['car_lado', 'car_modelo', 'car_valor', 'car_pagamento', 'car_prazo'],
   f_conserto: ['cz_aparelho', 'cz_problema', 'cz_onde', 'cz_urgencia'],
   f_jiujitsu: ['jj_para', 'jj_nivel', 'jj_objetivo', 'jj_local', 'jj_frequencia'],
@@ -838,6 +839,7 @@ function pular(id) {
   if (id === 'ev_comida' && f.ev_precisa === 'Segurança') return true;
   if (id === 'car_pagamento' && f.car_lado === 'Vender') return true;
   if (id === 's_dependentes' && f.s_tipo !== 'Seguro de vida') return true;
+  if (id === 's_coberturas' && f.s_tipo !== 'Seguro de vida') return true;
   if (id === 'ag@reuniao' && f.k_canal === 'visita') return true;
   if (id === 'k_cidade' && lead.frente === 'f_filhos') return true;
   if (id === 'docs' && (f._avista || (f.credito && f.credito !== 'nao'))) return true;
@@ -971,7 +973,7 @@ function aposResposta(id, valor) {
         lead.fila = ['mais_frentes'];
       }
       return;
-    case 's_tipo': if (valor === 'Seguro de vida') inserir(['s_dependentes']); return;
+    case 's_tipo': if (valor === 'Seguro de vida') inserir(['s_coberturas', 's_dependentes']); return;
     case 'ordem':
       if (valor === 'analise_antes') { f.visita_apos_analise = true; texto('Combinado. Assim que a análise sair, o Aramis te chama para marcar a visita.'); }
       return;
