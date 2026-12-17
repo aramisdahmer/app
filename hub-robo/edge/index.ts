@@ -1,3 +1,4 @@
+// whatsapp-robo v19 (preparada, não publicada): v18 + consulta à base de conhecimento da Dani.
 // whatsapp-robo v18 (17/12/2026): texto livre → Dani (IA); botões, simulação e horário → roteiro (motor.js); apresentação e documentação automáticas.
 // Versão anterior: hub-robo/backup/index.v17.ts
 // Robô do WhatsApp do Hub Aramis, sem n8n: webhook da WhatsApp Cloud API → motor.js → Supabase → resposta
@@ -182,9 +183,17 @@ async function responderComIA(c: Record<string, any>, msg: any, teste: boolean) 
   }
   const L: any = ld ?? {};
   const leadIA = { nome: L.nome || msg.nomePerfil || "", frente: L.frente ?? null, objetivo: L.objetivo ?? null, etapa: L.etapa ?? null, tipo_imovel: L.tipo_imovel ?? null, faixa_valor: L.faixa_valor ?? null, regioes: L.regioes ?? null, veio_de_anuncio: msg.referral?.headline ?? L.anuncio?.headline ?? null };
+  // v19: trechos pertinentes da base de conhecimento (orientação de comunicação e referência de estudo), com fonte e limites.
+  // Liga/desliga em hub_config.conhecimento_ativo ("1" liga). Falha na busca nunca impede a resposta.
+  let conhecimento: any[] = [];
+  if (String(c.conhecimento_ativo ?? "") === "1") {
+    const ultimaDani = [...historico].reverse().find((h) => h.de === "dani")?.texto ?? "";
+    const { data: kb } = await sb.rpc("dani_buscar_conhecimento", { p_texto: texto + " " + ultimaDani.slice(0, 300), p_limite: 3 }).then((x) => x, () => ({ data: null }));
+    conhecimento = (kb ?? []).map((k: any) => ({ titulo: k.titulo, tipo: k.tipo, area: k.area, trecho: String(k.conteudo).slice(0, 1800), limites: k.limites, fontes: (k.referencias ?? []).slice(0, 3).map((f: any) => f.url), data: k.data_referencia }));
+  }
   let r: any = null;
   try {
-    const resp = await fetch(c.dani_ia_url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: c.dani_ia_token, texto, historico, lead: leadIA }) });
+    const resp = await fetch(c.dani_ia_url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: c.dani_ia_token, texto, historico, lead: leadIA, conhecimento }) });
     r = await resp.json();
   } catch (e) { r = { erro: String(e) }; }
   const okIA = Array.isArray(r?.baloes) && r.baloes.length;
@@ -192,7 +201,7 @@ async function responderComIA(c: Record<string, any>, msg: any, teste: boolean) 
   let passar = !okIA || !!r?.passar_para_aramis;
   const motivo = okIA ? r?.motivo_aviso ?? "" : "Dani IA indisponível (" + (r?.erro ?? "sem resposta") + "): responder o cliente";
   const roteiro = okIA && ROTEIROS_IA.includes(r?.roteiro) ? r.roteiro : null;
-  await sb.from("hub_eventos").insert({ lead_id: L.id ?? null, telefone: msg.telefone, direcao: "saida", tipo: "ia", conteudo: { cliente: texto, baloes, passar_para_aramis: passar, motivo, roteiro } });
+  await sb.from("hub_eventos").insert({ lead_id: L.id ?? null, telefone: msg.telefone, direcao: "saida", tipo: "ia", conteudo: { cliente: texto, baloes, passar_para_aramis: passar, motivo, roteiro, conhecimento: conhecimento.map((k) => k.titulo) } });
   const env = [];
   if (!teste && TOKEN && msg.phoneNumberId) for (const b of baloes) env.push(await waEnviar(msg.phoneNumberId, { messaging_product: "whatsapp", to: msg.telefone, type: "text", text: { body: b, preview_url: false } }));
   // apresentação do Aramis: uma vez por cliente, no fim do primeiro contato (sinal da IA em motivo_aviso)
