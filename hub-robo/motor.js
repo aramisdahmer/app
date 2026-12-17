@@ -240,7 +240,7 @@ const veioSite = !msg.referral && /vim pelo site/i.test(msg.texto || '');
 const lead = existente ? JSON.parse(JSON.stringify(existente)) : {
   telefone: msg.telefone, nome: msg.nomePerfil || null, email: null,
   origem: msg.referral ? 'anuncio' : veioSite ? 'site' : 'direto', anuncio: msg.referral || null,
-  frente: veioSite ? frenteDoAnuncio({ headline: msg.texto.replace(/vim pelo site/i, '') }) : frenteDoAnuncio(msg.referral), objetivo: null, etapa: 'inicio', fila: [], ficha: { _frente_anuncio: frenteDoAnuncio(msg.referral) },
+  frente: veioSite ? frenteDoAnuncio({ headline: msg.texto.replace(/vim pelo site/i, '') }) : frenteDoAnuncio(msg.referral), objetivo: null, etapa: 'inicio', fila: [], ficha: { _frente_anuncio: frenteDoAnuncio(msg.referral), _inicio: new Date().toISOString() },
   nota: null, classe: null, prioridade: 'P0', status: 'em_fluxo', aba: 'Fila de hoje',
   fase_followup: 1, tentativa: 0,
 };
@@ -1481,7 +1481,7 @@ if (ehTeste) {
   } else {
     // teste com IA (17/12): só simula a origem do anúncio; a conversa segue com a Dani (IA), sem menu
     Object.assign(lead, { origem: k === 'direto' ? 'direto' : 'anuncio', anuncio: k === 'direto' ? null : { headline: FRENTES[k], body: null, source_id: null, source_url: 'https://teste/?frente=' + cod, ctwa_clid: null },
-      frente: k === 'direto' ? null : k, objetivo: null, etapa: 'conversa', fila: [], ficha: { _frente_anuncio: k === 'direto' ? null : k }, status: 'concluido', aba: 'Fila de hoje', nota: null, classe: null, prioridade: 'P0' });
+      frente: k === 'direto' ? null : k, objetivo: null, etapa: 'conversa', fila: [], ficha: { _frente_anuncio: k === 'direto' ? null : k, _inicio: new Date().toISOString() }, status: 'concluido', aba: 'Fila de hoje', nota: null, classe: null, prioridade: 'P0' });
     texto('✅ Teste pronto. Agora escreva como cliente: a próxima mensagem chega à Dani como se viesse do anúncio de ' + (k === 'direto' ? 'contato direto' : minuscula(k)) + '.');
   }
 } else if ((msg.respostaId || '').startsWith('ia_roteiro:')) {
