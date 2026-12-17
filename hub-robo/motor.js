@@ -454,26 +454,26 @@ const contextoImovel = () => lead.frente === 'imoveis' || lead.ficha._frente_anu
 const nichoIA = () => NICHOS_IA[lead.ficha.ia_empresa] || NICHOS_IA.outro;
 
 const Q = {
-  objetivo_anuncio: { e: 1, t: 'l', p: () => 'Você chegou pelo anúncio' + (lead.anuncio && lead.anuncio.headline ? ' "' + lead.anuncio.headline + '"' : '') + '. O que você quer fazer?', r: 'Escolher', o: [['comprar', 'Comprar'], ['vender_comprar', 'Vender o meu e comprar'], ['alugar_morar', 'Alugar para morar'], ['outros', 'Outro objetivo'], ['falar', 'Falar com o Aramis']] },
-  objetivo: { e: 1, t: 'l', p: 'Para eu te ajudar do jeito certo: o que você quer fazer?', r: 'Escolher', o: [['comprar', 'Comprar um imóvel'], ['alavancagem', 'Alavancagem com imóvel', 'sair do aluguel e subir de imóvel com financiamento'], ['vender_comprar', 'Vender o meu e comprar'], ['vender', 'Vender meu imóvel'], ['alugar_prop', 'Alugar meu imóvel'], ['alugar_morar', 'Alugar para morar'], ['empresas', 'Empresa: comprar/vender'], ['outros', 'Outros objetivos', 'seguros, crédito, carros, eventos e mais'], ['falar', 'Falar com o Aramis']] },
-  objetivo_frente: { e: 0, t: 'l', p: () => (lead.origem === 'site' ? 'Você veio pelo site para falar de ' : 'Você chegou pelo anúncio de ') + minuscula(lead.frente) + '. Quer seguir com esse assunto ou com outro?', r: 'Escolher', o: () => [['frente_anuncio', lead.origem === 'site' ? 'Sobre esse assunto' : 'Sobre o anúncio', FRENTES[lead.frente]], ['comprar', 'Comprar um imóvel'], ['vender', 'Vender meu imóvel'], ['alugar_morar', 'Alugar para morar'], ['empresas', 'Empresa: comprar/vender'], ['outros', 'Outras frentes'], ['falar', 'Falar com o Aramis']].filter(o => !(o[0] === 'empresas' && lead.frente === 'f_empresas')) },
+  objetivo_anuncio: { e: 1, t: 'l', p: 'O que você tem em mente: comprar, trocar o seu ou alugar?', r: 'Escolher', o: [['comprar', 'Comprar'], ['vender_comprar', 'Vender o meu e comprar'], ['alugar_morar', 'Alugar para morar'], ['outros', 'Outro objetivo'], ['falar', 'Falar com o Aramis']] },
+  objetivo: { e: 1, t: 'l', p: 'Como posso ajudar você?', r: 'Escolher', o: [['comprar', 'Comprar um imóvel'], ['alavancagem', 'Alavancagem com imóvel', 'sair do aluguel e subir de imóvel com financiamento'], ['vender_comprar', 'Vender o meu e comprar'], ['vender', 'Vender meu imóvel'], ['alugar_prop', 'Alugar meu imóvel'], ['alugar_morar', 'Alugar para morar'], ['empresas', 'Empresa: comprar/vender'], ['outros', 'Outros objetivos', 'seguros, crédito, carros, eventos e mais'], ['falar', 'Falar com o Aramis']] },
+  objetivo_frente: { e: 0, t: 'l', p: 'Vamos seguir com esse assunto ou você tem outro em mente?', r: 'Escolher', o: () => [['frente_anuncio', lead.origem === 'site' ? 'Sobre esse assunto' : 'Sobre o anúncio', FRENTES[lead.frente]], ['comprar', 'Comprar um imóvel'], ['vender', 'Vender meu imóvel'], ['alugar_morar', 'Alugar para morar'], ['empresas', 'Empresa: comprar/vender'], ['outros', 'Outras frentes'], ['falar', 'Falar com o Aramis']].filter(o => !(o[0] === 'empresas' && lead.frente === 'f_empresas')) },
   outros: { e: 1, t: 'l', p: 'Qual destes é o seu objetivo?', r: 'Ver opções', o: () => ate10(Object.keys(FRENTES_INFO).filter(k => k !== 'imoveis'), [lead.frente]).map(opcaoFrente) },
   mais_frentes: { e: 0, t: 'b', p: () => (lead.ficha.frentes_extra || []).length
       ? 'Anotado. Quer incluir mais alguma frente?'
-      : 'Antes de terminar: como eu te mostrei no começo, o Aramis também cuida de outras frentes. Quer incluir alguma na conversa com ele?',
+      : 'O Aramis também atende outros assuntos do patrimônio. Quer incluir algum na conversa com ele?',
     o: [['ver', 'Ver as frentes'], ['nao', 'Não, obrigado']] },
-  mais_frentes_lista: { e: 0, t: 't', p: () => 'Quais assuntos você quer incluir na conversa com o Aramis? Pode escolher vários de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 3\n\n' + frentesParaIncluir().map((k, i) => (i + 1) + '. *' + FRENTES[k] + '*' + (FRENTES_INFO[k] ? ': ' + FRENTES_INFO[k][1] : '')).join('\n'), b: [['nenhuma', 'Nenhuma']] },
-  anuncio_imovel: { e: 2, t: 'b', p: 'É este imóvel do anúncio, quer ver parecidos, ou prefere outro imóvel? Se for outro, me conta o que procura e o Aramis separa até 10 opções de casas ou apartamentos para você.', o: [['este', 'Este imóvel'], ['parecidos', 'Este e parecidos'], ['outro', 'Quero ver outro']] },
+  mais_frentes_lista: { e: 0, t: 't', p: () => 'Quais destes você quer incluir? Os números bastam, por exemplo: 1, 3\n\n' + frentesParaIncluir().map((k, i) => (i + 1) + '. *' + FRENTES[k] + '*' + (FRENTES_INFO[k] ? ': ' + FRENTES_INFO[k][1] : '')).join('\n'), b: [['nenhuma', 'Nenhuma']] },
+  anuncio_imovel: { e: 2, t: 'b', p: 'É esse imóvel do anúncio que chamou sua atenção, ou você quer ver outros parecidos?', o: [['este', 'Este imóvel'], ['parecidos', 'Este e parecidos'], ['outro', 'Quero ver outro']] },
   local: { e: 2, t: 'l', p: 'Onde você quer o imóvel?', r: 'Escolher cidade', o: CIDADES },
   local_sc: { e: 2, t: 'l', p: 'Em qual cidade de Santa Catarina?', r: 'Escolher cidade', o: CIDADES_SC },
   local_txt: { e: 2, t: 't', p: () => lead.ficha.local === 'Outro estado' ? 'Qual cidade e estado? Por exemplo: Curitiba, PR' : 'Qual cidade?' },
   bairro_txt: { e: 2, t: 't', p: () => 'Escreva o bairro' + (lead.ficha.local && CONFIG.bairros[lead.ficha.local] ? ' de ' + lead.ficha.local : '') + ' que você quer. Se forem vários, separe por vírgula.' },
-  bairros: { e: 2, t: 't', p: () => { const l = CONFIG.bairros[lead.ficha.local] || []; return l.length ? 'Quais bairros de ' + lead.ficha.local + ' você prefere? Pode escolher todos de uma vez: responda com os números, separados por vírgula. Por exemplo: 2, 5, 9\n\nSe o bairro não estiver na lista, escreva o nome.\n\n' + listaNumerada(l) : 'Quais bairros de ' + (lead.ficha.local_outro || lead.ficha.local) + ' você prefere? Escreva todos de uma vez, separados por vírgula.'; }, b: [['tanto_faz', 'Tanto faz']] },
+  bairros: { e: 2, t: 't', p: () => { const l = CONFIG.bairros[lead.ficha.local] || []; return l.length ? 'Quais bairros de ' + lead.ficha.local + ' você prefere? Pode ser mais de um, pelos números ou pelo nome:\n\n' + listaNumerada(l) : 'Quais bairros de ' + (lead.ficha.local_outro || lead.ficha.local) + ' você prefere? Escreva todos de uma vez, separados por vírgula.'; }, b: [['tanto_faz', 'Tanto faz']] },
   bairros_mais: { e: 2, t: 'b', p: () => 'Anotado: ' + lead.ficha._bairros.join(', ') + '. Quer incluir outra região?', o: [['sim', 'Incluir outra'], ['nao', 'É só isso']] },
-  tipo: { e: 2, t: 't', p: () => 'Qual tipo de imóvel? Pode escolher vários de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 3\n\n' + listaNumerada(TIPOS_IMOVEL), b: [['tanto_faz', 'Tanto faz']] },
+  tipo: { e: 2, t: 't', p: () => 'Qual tipo de imóvel? Pode ser mais de um, os números bastam:\n\n' + listaNumerada(TIPOS_IMOVEL), b: [['tanto_faz', 'Tanto faz']] },
   dorms: { e: 2, t: 'b', p: 'Quantos dormitórios?', o: [['1', '1 dormitório'], ['2', '2 dormitórios'], ['3+', '3 ou mais']] },
   vagas: { e: 2, t: 'b', p: 'Quantas vagas de garagem?', o: [['0', 'Sem vaga'], ['1', '1 vaga'], ['2+', '2 ou mais']] },
-  extras: { e: 2, t: 't', p: () => 'O que o imóvel precisa ter? Pode escolher vários de uma vez: responda com os números, separados por vírgula. Por exemplo: 1, 3, 5\n\n' + EXTRAS.map((x, i) => (i + 1) + '. ' + x).join('\n'), b: [['nada', 'Nada específico']] },
+  extras: { e: 2, t: 't', p: () => 'O que não pode faltar no imóvel? Os números bastam:\n\n' + EXTRAS.map((x, i) => (i + 1) + '. ' + x).join('\n'), b: [['nada', 'Nada específico']] },
   faixa: { e: 2, t: 'l', p: 'Qual faixa de valor?', r: 'Escolher', o: FAIXA_VALOR },
   pronto: { e: 2, t: 'b', p: 'Você busca…', o: [['Pronto', 'Pronto para morar'], ['Na planta', 'Na planta'], ['Comparar', 'Comparar os dois']] },
   uso: { e: 2, t: 'b', p: 'O imóvel é para quê?\n\n*Alavancar patrimônio*: comprar abaixo do valor de mercado com financiamento, morar com a parcela no lugar do aluguel e vender pelo valor de mercado para dar entrada no próximo.', o: [['Morar', 'Morar'], ['Investir', 'Investir'], ['Alavancagem', 'Alavancar patrimônio']] },
@@ -481,7 +481,7 @@ const Q = {
   procura: { e: 2, t: 'b', p: 'Há quanto tempo você está procurando?', o: [['agora', 'Comecei agora'], ['ate6m', 'Até 6 meses'], ['6m+', 'Mais de 6 meses']] },
   moradia: { e: 3, t: 'b', p: 'Hoje você mora…', o: [['aluguel', 'De aluguel'], ['proprio', 'Em imóvel próprio'], ['familia', 'Com a família']] },
   aluguel_valor: { e: 3, t: 'l', p: 'Quanto paga de aluguel por mês, mais ou menos?', r: 'Escolher', o: [['ate1000', 'Até R$ 1.000'], ['1000a1500', 'R$ 1.000 a 1.500'], ['1500a2500', 'R$ 1.500 a 2.500'], ['2500+', 'Acima de R$ 2.500']] },
-  usar_imovel: { e: 4, t: 'b', p: 'Você gostaria de usar o seu imóvel como parte do pagamento?', o: [['sim', 'Sim'], ['nao', 'Não'], ['depende', 'Depende do negócio']] },
+  usar_imovel: { e: 4, t: 'b', p: 'Você pensa em usar o seu imóvel como parte do pagamento?', o: [['sim', 'Sim'], ['nao', 'Não'], ['depende', 'Depende do negócio']] },
   estado_civil: { e: 3, t: 'b', p: 'Qual o seu estado civil?', o: [['Solteiro(a)', 'Solteiro(a)'], ['Casado(a)', 'Casado(a) ou união'], ['Divorciado(a) ou viúvo(a)', 'Divorciado/viúvo']] },
   conjuge_renda: { e: 3, t: 'b', p: 'A renda dele(a) entra na compra?', o: [['sim', 'Sim'], ['nao', 'Não']] },
   pagamento: { e: 4, t: 'l', p: 'Como pretende pagar?', r: 'Escolher', o: () => [['Financiamento', 'Financiamento'], ['Financiamento + FGTS', 'Financiamento + FGTS'], ['À vista', 'À vista'], ['Consórcio', 'Carta de consórcio'], ['À vista com consórcio', 'À vista com consórcio'], ['Imóvel no pagamento', 'Meu imóvel no pagamento']].concat(temImovelAnuncio() ? [['Proposta', 'Quero fazer uma proposta', 'no imóvel do anúncio']] : []) },
@@ -523,7 +523,7 @@ const Q = {
   ag_hora: { e: () => ['visita', 'fotos', 'clareza'].includes(lead.ficha._ctx) ? 5 : 0, t: 'l', p: () => '*' + CTX[lead.ficha._ctx]() + '* · ' + rotuloDia(lead.ficha._ag_dia) + '\nQual o melhor horário?', r: 'Escolher horário', o: horariosDoDia },
   email_opcao: { e: 5, t: 'b', p: 'A confirmação chega por WhatsApp e ligação. Quer receber também o convite por e-mail?', o: [['sim', 'Quero por e-mail'], ['nao', 'Só WhatsApp/ligação']] },
   email: { e: 5, t: 't', p: 'Qual é o seu e-mail?' },
-  comemoracao: { e: 5, t: 'l', p: () => 'Prometi no começo, e aqui está: o que só quem compra com o Aramis recebe.\n\nQuando a compra do seu imóvel for concluída, a comemoração é por conta dele, para quem vai morar e mais 10 convidados. Qual vai ser?\n\nO seu benefício está garantido para compras concluídas até ' + dataLimite() + '.', r: 'Escolher', o: [['Pizza', 'Pizza'], ['Churrasco', 'Churrasco'], ['Sushi', 'Sushi'], ['Outra', 'Outra: você escolhe']] },
+  comemoracao: { e: 5, t: 'l', p: () => 'Um presente de quem compra com o Aramis:\n\nQuando a compra do seu imóvel for concluída, a comemoração é por conta dele, para quem vai morar e mais 10 convidados. Qual vai ser?\n\nO seu benefício está garantido para compras concluídas até ' + dataLimite() + '.', r: 'Escolher', o: [['Pizza', 'Pizza'], ['Churrasco', 'Churrasco'], ['Sushi', 'Sushi'], ['Outra', 'Outra: você escolhe']] },
   livro: { e: 5, t: 'b', p: 'Conhece o livro do Aramis, Engenharia Patrimonial? Ele mostra como construir patrimônio sem sacrificar o presente. Você pode comprar o livro ou ler o primeiro capítulo grátis.', o: [['comprar', 'Quero comprar'], ['capitulo', '1º capítulo grátis'], ['nao', 'Agora não']] },
   // venda / locação do imóvel do cliente
   v_prazo: { e: 2, t: 'b', p: () => 'Em quanto tempo você quer que a ' + (lead.ficha.modo_imovel === 'alugar' ? 'locação' : 'venda') + ' aconteça?', o: [['3m', 'Até 3 meses'], ['3a6m', 'De 3 a 6 meses'], ['6m+', 'Mais de 6 meses']] },
@@ -563,7 +563,7 @@ const Q = {
   cr_renda: { e: 0, l: 'Renda mensal', t: 'l', p: 'Qual a renda bruta mensal (sua, do casal ou da empresa)?', r: 'Escolher', o: [['Até R$ 5 mil', 'Até R$ 5 mil'], ['R$ 5 a 10 mil', 'R$ 5 a 10 mil'], ['R$ 10 a 30 mil', 'R$ 10 a 30 mil'], ['Acima de R$ 30 mil', 'Acima de R$ 30 mil']] },
   cr_para: { e: 0, l: 'Para quê', t: 'l', p: 'Para que é o crédito?', r: 'Escolher', o: [['Comprar imóvel', 'Comprar um imóvel'], ['Quitar dívidas caras', 'Trocar dívidas caras'], ['Reforma ou construção', 'Reforma ou construção'], ['Investir na empresa', 'Investir na empresa'], ['Outro objetivo', 'Outro objetivo']] },
   s_tipo: { e: 0, l: 'Seguro', t: 'l', p: 'Qual proteção você procura?', r: 'Escolher', o: [['Seguro de vida', 'Seguro de vida', 'em vida (doenças graves, acidentes) e para a família'], ['Seguro do carro', 'Seguro do carro'], ['Seguro residencial', 'Seguro residencial'], ['Previdência', 'Previdência privada', 'aposentadoria e sucessão sem inventário'], ['Mais de um', 'Mais de um destes']] },
-  s_detalhe: { e: 0, l: 'Detalhe', t: 'l', r: 'Escolher', p: () => ({ 'Seguro do carro': 'Qual o valor do carro, mais ou menos?', 'Seguro residencial': 'Qual o valor do imóvel a proteger?', 'Seguro de vida': 'Qual a sua idade?', 'Previdência': 'Quanto gostaria de guardar por mês?' }[lead.ficha.s_tipo] || 'Qual a sua idade?'),
+  s_detalhe: { e: 0, l: 'Detalhe', t: 'l', r: 'Escolher', p: () => ({ 'Seguro do carro': 'Qual o valor do carro, mais ou menos?', 'Seguro residencial': 'Qual o valor do imóvel a proteger?', 'Seguro de vida': 'Qual a sua idade?', 'Previdência': 'Quanto pensa em guardar por mês?' }[lead.ficha.s_tipo] || 'Qual a sua idade?'),
     o: () => ({ 'Seguro do carro': [['Até R$ 50 mil', 'Até R$ 50 mil'], ['R$ 50 a 100 mil', 'R$ 50 a 100 mil'], ['R$ 100 a 200 mil', 'R$ 100 a 200 mil'], ['Acima de R$ 200 mil', 'Acima de R$ 200 mil']], 'Seguro residencial': FAIXA_VALOR.map(([a, b]) => [b, b]), 'Previdência': [['Até R$ 500', 'Até R$ 500'], ['R$ 500 a 1.500', 'R$ 500 a 1.500'], ['R$ 1.500 a 5.000', 'R$ 1.500 a 5.000'], ['Acima de R$ 5.000', 'Acima de R$ 5.000']] }[lead.ficha.s_tipo] || [['Até 30 anos', 'Até 30 anos'], ['31 a 45 anos', '31 a 45 anos'], ['46 a 60 anos', '46 a 60 anos'], ['Acima de 60', 'Acima de 60 anos']]) },
   s_coberturas: { e: 0, l: 'Coberturas de interesse', t: 'l', p: 'O que é mais importante para você no seguro de vida?', r: 'Escolher', o: [['Tudo', 'Proteção completa', 'em vida e para a família'], ['Doenças graves', 'Doenças graves', 'câncer, infarto, AVC e outras'], ['Acidentes', 'Acidentes', 'invalidez, fraturas e cirurgias'], ['Afastamento', 'Afastamento do trabalho', 'diária por incapacidade temporária'], ['Família e inventário', 'Família e inventário', 'renda para quem fica e custos da herança'], ['Ainda não sei', 'Ainda não sei']] },
   s_dependentes: { e: 0, l: 'Dependentes', t: 'b', p: 'Quantas pessoas dependem da sua renda?', o: [['Nenhuma', 'Nenhuma'], ['1 a 2', '1 a 2'], ['3 ou mais', '3 ou mais']] },
@@ -576,7 +576,7 @@ const Q = {
   ia_solucao: { e: 0, l: 'Quer a IA para', t: 'l', p: () => 'Em ' + nichoIA()[1] + ', ' + nichoIA()[2] + '. Por onde você quer começar?', r: 'Escolher', o: () => nichoIA()[3].map(x => [x, x]).concat([['Outra necessidade', 'Outra necessidade'], ['Ver na reunião', 'Ver opções na reunião']]) },
   ia_porte: { e: 0, l: 'Equipe', t: 'b', p: 'Quantas pessoas trabalham na empresa?', o: [['Até 10', 'Até 10'], ['11 a 50', '11 a 50'], ['Mais de 50', 'Mais de 50']] },
   ia_hoje: { e: 0, l: 'Processo hoje', t: 'l', p: 'Como esse processo funciona hoje?', r: 'Escolher', o: [['Atendimento manual', 'Atendimento manual', 'WhatsApp e redes respondidos à mão'], ['Leads sem sequência', 'Leads sem sequência', 'os contatos chegam e ninguém dá sequência'], ['Planilhas e retrabalho', 'Planilhas e retrabalho'], ['Sistema sem uso', 'Sistema que ninguém usa', 'existe sistema, mas ninguém alimenta'], ['Equipe sobrecarregada', 'Equipe sobrecarregada', 'muita tarefa repetida'], ['Não sei descrever', 'Não sei descrever']] },
-  ia_futuro: { e: 0, l: 'Como quer que fique', t: 'l', p: 'E como você gostaria que ficasse?', r: 'Escolher', o: [['Atendimento 24 h com IA', 'Atendimento 24 h com IA'], ['Leads qualificados todo dia', 'Leads qualificados'], ['Follow-up automático', 'Follow-up automático', 'retomar quem parou de responder'], ['Processos integrados', 'Processos automáticos', 'integrados ao sistema da empresa'], ['Relatórios prontos', 'Relatórios prontos'], ['Ver opções na reunião', 'Ver opções na reunião']] },
+  ia_futuro: { e: 0, l: 'Como quer que fique', t: 'l', p: 'E como você quer que fique?', r: 'Escolher', o: [['Atendimento 24 h com IA', 'Atendimento 24 h com IA'], ['Leads qualificados todo dia', 'Leads qualificados'], ['Follow-up automático', 'Follow-up automático', 'retomar quem parou de responder'], ['Processos integrados', 'Processos automáticos', 'integrados ao sistema da empresa'], ['Relatórios prontos', 'Relatórios prontos'], ['Ver opções na reunião', 'Ver opções na reunião']] },
   ia_volume: { e: 0, l: 'Contatos por mês', t: 'b', p: 'Quantos contatos de clientes vocês recebem por mês?', o: [['Até 100', 'Até 100'], ['100 a 1.000', '100 a 1.000'], ['Mais de 1.000', 'Mais de 1.000']] },
   sa_vidas: { e: 0, l: 'Vidas', t: 'l', p: 'Para quantas pessoas é o plano?', r: 'Escolher', o: [['Só a minha família', 'Só a minha família', 'plano por CNPJ ou MEI'], ['2 a 29 vidas', '2 a 29 vidas'], ['30 a 99 vidas', '30 a 99 vidas'], ['100 vidas ou mais', '100 vidas ou mais']] },
   sa_atual: { e: 0, l: 'Plano atual', t: 'b', p: 'Vocês já têm plano de saúde?', o: [['Não temos', 'Não temos'], ['Temos, quero comparar', 'Temos, comparar'], ['Temos, quero trocar', 'Temos, quero trocar']] },
@@ -739,7 +739,7 @@ function perfilComportamental() {
 }
 
 const TEXTO_ALAVANCAGEM = '*Alavancagem patrimonial com financiamento imobiliário*\n\nTrês movimentos:\n1. *Comprar abaixo do valor de mercado*, com financiamento. Exemplo: imóvel avaliado em R$ 280 mil, comprado por R$ 224 mil.\n2. *Morar no imóvel*: a parcela ocupa o lugar do aluguel e amortiza uma dívida sua, não o patrimônio de outra pessoa.\n3. *Vender pelo valor de mercado* quando fizer sentido, quitar o saldo do banco e usar a diferença como entrada do próximo imóvel.\n\nCada ciclo aumenta o seu patrimônio líquido e sobe o padrão do imóvel seguinte.\n\nO que decide se funciona é a conta, feita antes da compra: desconto real sobre o valor de mercado, ITBI e cartório, custo do financiamento, prazo de venda e imposto sobre o ganho. É essa conta que o Aramis faz com você no diagnóstico.\n\n_Exemplo ilustrativo. Crédito sujeito a análise do banco; o resultado depende dos preços de compra e de venda._';
-const TEXTO_BENEFICIO_CARRO = 'Prometi no começo, e aqui está o benefício de quem compra o carro com o Aramis: *3 lavagens com 50% de desconto* na lavagem de carros parceira.\n\nO benefício é seu assim que a compra do carro for concluída. O Aramis te passa os detalhes para agendar a primeira lavagem.';
+const TEXTO_BENEFICIO_CARRO = 'Um presente de quem compra o carro com o Aramis: *3 lavagens com 50% de desconto* na lavagem de carros parceira.\n\nO benefício é seu assim que a compra do carro for concluída. O Aramis te passa os detalhes para agendar a primeira lavagem.';
 const TEXTO_BENEFICIO_DIRETO = 'E se o seu assunto for comprar um imóvel: na última mensagem você conhece o que só quem compra com o Aramis recebe, um benefício que vale apenas para quem conclui o diagnóstico e fecha a compra em até 90 dias.';
 const TEXTO_BENEFICIO = 'E na última mensagem você conhece o que só quem compra um imóvel com o Aramis recebe: um benefício que vale apenas para quem conclui o diagnóstico e fecha a compra em até 90 dias. São 5 etapas, cerca de 4 minutos.';
 
@@ -797,7 +797,7 @@ function perguntar(id) {
   const q = Q[id];
   const etapa = (typeof q.e === 'function' ? q.e() : q.e) || 0;
   const parte = lead.ficha._parte ? lead.ficha._parte + ' · ' : '';
-  const topo = etapa ? parte + 'Etapa ' + etapa + ' de 5 · ' + ETAPAS[etapa - 1] : null;
+  const topo = null; // sem barra de etapas: conversa, não formulário
   const corpo = textoPergunta(id);
   if (q.t === 'loc') { pedirLocalizacao((topo ? topo + '\n\n' : '') + corpo); botoes('Se preferir, o endereço fica para a ligação com o Aramis.', [['depois', 'Informo na ligação']]); }
   else if (q.t === 't' && q.b) {
@@ -827,7 +827,7 @@ function proximo() {
     const id = lead.fila.shift();
     if (pular(id)) continue;
     // perfil comportamental: entra em qualquer caminho, logo antes do canal de contato ou do agendamento
-    if (['k_canal', 'atendimento', 'ag@visita', 'ag@fotos', 'ag@reuniao'].includes(id) && PERGUNTAS_PERFIL.some(q => lead.ficha[q] == null)) {
+    if (!lead.ficha._ia && ['k_canal', 'atendimento', 'ag@visita', 'ag@fotos', 'ag@reuniao'].includes(id) && PERGUNTAS_PERFIL.some(q => lead.ficha[q] == null)) {
       lead.fila.unshift(...PERGUNTAS_PERFIL.filter(q => lead.ficha[q] == null), id);
       continue;
     }
@@ -838,7 +838,7 @@ function proximo() {
       lead.fila.unshift('ag_dia'); continue;
     }
     const etapaNova = (typeof Q[id].e === 'function' ? Q[id].e() : Q[id].e) || 0;
-    if (etapaNova >= 2 && etapaNova > (lead.ficha._ultima_etapa_num || 0) && LEMBRETE[etapaNova] && lead.ficha._lembrete !== etapaNova) {
+    if (false && etapaNova >= 2 && etapaNova > (lead.ficha._ultima_etapa_num || 0) && LEMBRETE[etapaNova] && lead.ficha._lembrete !== etapaNova) {
       lead.ficha._lembrete = etapaNova;
       texto(typeof LEMBRETE[etapaNova] === 'function' ? LEMBRETE[etapaNova]() : LEMBRETE[etapaNova]);
     }
@@ -941,7 +941,7 @@ function aposResposta(id, valor) {
       if (/nenhum/i.test(valor)) return;
       const ks = frentesParaIncluir(), nomes = ks.map(k => FRENTES[k]);
       const esc = escolhaMultipla(valor, nomes, false).map(n => ks[nomes.indexOf(n)]);
-      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula.'); inserir(['mais_frentes_lista']); return; }
+      if (!esc.length) { texto('Pelos números da lista fica mais fácil pra mim, por exemplo: 1, 3'); inserir(['mais_frentes_lista']); return; }
       f.frentes_extra = [...new Set((f.frentes_extra || []).concat(esc))];
       texto('Anotado: ' + esc.map(k => minuscula(k)).join(', ') + '. Esses assuntos entram na pauta da sua conversa com o Aramis.');
       return;
@@ -981,7 +981,7 @@ function aposResposta(id, valor) {
         (t.match(/\d+/g) || []).forEach(n => { const x = EXTRAS[+n - 1]; if (x && !esc.includes(x)) esc.push(x); });
         EXTRAS.forEach(x => { if (t.includes(x.toLowerCase()) && !esc.includes(x)) esc.push(x); });
       }
-      if (!esc.length) { texto('Não consegui ler. Responda só com os números da lista, separados por vírgula. Por exemplo: 1, 3, 5'); inserir(['extras']); return; }
+      if (!esc.length) { texto('Pelos números da lista fica mais fácil pra mim, por exemplo: 1, 3, 5'); inserir(['extras']); return; }
       f._extras = esc; f.extras = esc.join(', ');
       if (esc[0] !== 'Nada específico') texto('Anotado: ' + f.extras.toLowerCase() + '.');
       return;
@@ -992,7 +992,7 @@ function aposResposta(id, valor) {
     case 'car_marcas': {
       if (/qualquer|tanto faz|todas/i.test(valor)) { f._marcas = ['Qualquer marca']; f.car_marcas = 'Qualquer marca'; return; }
       const esc = escolhaMultipla(valor, MARCAS.filter(m => m !== 'Outra marca'), true);
-      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula, ou escreva o nome da marca.'); inserir(['car_marcas']); return; }
+      if (!esc.length) { texto('Pode ser pelos números da lista ou pelo nome da marca.'); inserir(['car_marcas']); return; }
       f._marcas = esc; f.car_marcas = esc.join(', ');
       texto('Anotado: ' + f.car_marcas + '.');
       return;
@@ -1015,7 +1015,7 @@ function aposResposta(id, valor) {
     case 'tipo': {
       if (/tanto faz|qualquer/i.test(valor)) { f._tipos = ['Casa', 'Apartamento']; f.tipo = 'Casa ou apartamento'; return; }
       const esc = escolhaMultipla(valor, TIPOS_IMOVEL, false);
-      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula.'); inserir(['tipo']); return; }
+      if (!esc.length) { texto('Pelos números da lista fica mais fácil pra mim, por exemplo: 1, 3'); inserir(['tipo']); return; }
       f._tipos = esc; f.tipo = esc.join(', ');
       texto('Anotado: ' + f.tipo.toLowerCase() + '.');
       return;
@@ -1023,7 +1023,7 @@ function aposResposta(id, valor) {
     case 'bairros': {
       if (/tanto faz|qualquer|todos/i.test(valor)) { f._bairros = ['Tanto faz']; f.bairros = 'Tanto faz'; return; }
       const esc = escolhaMultipla(valor, CONFIG.bairros[f.local] || [], true);
-      if (!esc.length) { texto('Não consegui ler. Responda com os números da lista, separados por vírgula, ou escreva os nomes dos bairros.'); inserir(['bairros']); return; }
+      if (!esc.length) { texto('Pode ser pelos números da lista ou pelo nome dos bairros.'); inserir(['bairros']); return; }
       f._bairros = esc; f.bairros = esc.join(', ');
       texto('Anotado: ' + f.bairros + '.');
       return;
@@ -1052,7 +1052,7 @@ function aposResposta(id, valor) {
       const nome = CTX[f._ctx]();
       texto('Agendado: *' + nome.charAt(0).toLowerCase() + nome.slice(1) + '*, ' + rotuloDia(o.dia) + ', às ' + o.hora + '.\n\n' +
         (f._ctx === 'visita' ? 'O Aramis organiza a visita com o proprietário do imóvel e confirma com você por WhatsApp e ligação.'
-          : f.k_canal === 'ligacao' && f._ctx === 'reuniao' ? 'O Aramis te liga nesse horário, neste mesmo número.'
+          : f.k_canal === 'ligacao' && f._ctx === 'reuniao' ? 'O Aramis liga pra você nesse horário, neste mesmo número.'
           : 'O Aramis confirma com você por WhatsApp e ligação.'));
       return;
     }
@@ -1101,26 +1101,26 @@ function aposResposta(id, valor) {
     case 's2_valor': {
       if (msg.respostaId === 'nao_sei') { f._sim_valor = null; return; }
       const v = lerValor(valor);
-      if (!v || v < 30000) { lead.fila.unshift('s2_valor'); texto('Não consegui ler o valor. Escreva só o número, por exemplo 300000, ou toque em "Ainda não sei".'); }
+      if (!v || v < 30000) { lead.fila.unshift('s2_valor'); texto('Só o número já basta, por exemplo 300000. Se ainda não tem um valor, toque em "Ainda não sei".'); }
       else f._sim_valor = v;
       return;
     }
     case 's2_nasc': {
       const id_ = lerIdade(valor);
-      if (id_ == null) { lead.fila.unshift('s2_nasc'); texto('Não consegui ler a data. Escreva no formato dia/mês/ano, por exemplo 15/03/1988.'); }
+      if (id_ == null) { lead.fila.unshift('s2_nasc'); texto('A data no formato dia/mês/ano, por exemplo 15/03/1988.'); }
       else f._sim_idade = id_;
       return;
     }
     case 's2_renda': {
       const v = lerValor(valor);
-      if (!v || v < 500) { lead.fila.unshift('s2_renda'); texto('Não consegui ler a renda. Escreva só o número, por exemplo 8500.'); }
+      if (!v || v < 500) { lead.fila.unshift('s2_renda'); texto('Só o número já basta, por exemplo 8500.'); }
       else f._sim_renda = v;
       return;
     }
     case 's2_entrada': case 's2_fgts': {
       const bid = msg.respostaId; const v = (bid === '0' || bid === 'nao_sei') ? 0 : lerValor(valor);
       if (bid === 'nao_sei') f._fgts_nao_sei = true;
-      if (v == null) { lead.fila.unshift(id); texto('Não consegui ler o valor. Escreva só o número, por exemplo 25000, ou toque no botão.'); return; }
+      if (v == null) { lead.fila.unshift(id); texto('Só o número já basta, por exemplo 25000. Se não tiver, toque no botão.'); return; }
       f[id === 's2_entrada' ? '_sim_entrada' : '_sim_fgts'] = v;
       if (id === 's2_fgts' || f.s2_fgts3 === 'nao' || f.s2_outro === 'sim') {
         const r = simular(); f._sim = r;
@@ -1136,6 +1136,13 @@ function aposResposta(id, valor) {
       else texto('Combinado. Quando quiser, é só escrever CLAREZA aqui que eu marco com o Aramis.');
       return;
     case 's2_depois':
+      if (f._ia) {
+        if (valor === 'visita') inserir(['ag@visita']);
+        else if (valor === 'clareza') { f.clareza = 'sim'; inserir(['ag@clareza']); }
+        else if (valor === 'aramis') { f.k_canal = 'video'; inserir(['ag@reuniao']); }
+        else if (valor === 'credito') { f._ia_credito = true; texto('Boa! Pra análise de crédito eu vou precisar de alguns documentos. Quando você se sentir confortável em enviar, eu te passo a lista. Pode ser agora?'); }
+        return;
+      }
       if (valor === 'visita') inserir(['local', 'local_sc', 'local_txt', 'bairros', 'tipo', 'dorms', 'ag@visita'].filter(q => q.startsWith('ag@') || f[q] == null));
       if (valor === 'credito') { f.visita_apos_analise = true; inserir(['estado_civil', 'docs']); }
       if (valor === 'clareza') { f.clareza = 'sim'; inserir(['ag@clareza']); }
@@ -1217,7 +1224,7 @@ function iniciarObjetivo(valor) {
   const anuncioDeImovel = lead.origem === 'anuncio' && (!lead.frente || lead.frente === 'imoveis');
   lead.objetivo = valor;
   const f = lead.ficha;
-  if ((valor === 'comprar' || valor === 'vender_comprar') && !anuncioDeImovel && lead.origem !== 'direto') texto(TEXTO_BENEFICIO);
+  // (texto do benefício no início removido: o benefício aparece só no fim)
   if (valor === 'comprar') { lead.frente = 'imoveis'; lead.fila = (anuncioDeImovel ? FILA.comprar_anuncio : FILA.comprar).slice(); }
   else if (valor === 'vender_comprar') {
     lead.frente = 'imoveis'; f.modo_imovel = 'vender'; f._parte = 'Parte 1 de 2';
@@ -1388,21 +1395,33 @@ function reservarAgenda() {
   if (lead.previsao_contato && !Object.values(f.ag || {}).some(l => l.length)) agenda.push({ titulo: 'RETORNO AO CLIENTE · ' + (lead.nome || lead.telefone) + ' · ' + (lead.codigo || ''), inicio: lead.previsao_contato, fim: new Date(new Date(lead.previsao_contato).getTime() + 30 * 60000).toISOString(), descricao: rotuloFicha(), email: '' });
 }
 
+// fim do passo estruturado pedido pela IA: reserva o horário, avisa o Aramis e devolve a conversa para a Dani (IA)
+function finalizarIA() {
+  const f = lead.ficha;
+  const marcou = Object.values(f.ag || {}).some(l => l.length);
+  const r = f._ia_roteiro;
+  lead.status = 'conversa'; lead.etapa = 'conversa'; lead.fila = [];
+  if (marcou) { reservarAgenda(); alerta = montarAlerta('A Dani marcou ' + (r === 'agenda_visita' ? 'uma visita' : 'uma conversa') + ' com o cliente'); }
+  else if (f._sim && !f._sim.erro) alerta = montarAlerta('Cliente fez a simulação de financiamento com a Dani' + (f._ia_credito ? ' e quer seguir para a análise de crédito' : ''));
+  if (!enviar.length) texto(marcou ? 'Fechou! Qualquer coisa até lá, é só me chamar aqui.' : 'Fechou! Qualquer dúvida, é só me chamar aqui.');
+  f._ia = false; f._fu = false; f._ia_roteiro = null;
+}
+
 function finalizar() {
   const f = lead.ficha;
   const pc = prometerContato();
-  texto('Anotado, ' + (lead.nome ? lead.nome.split(' ')[0] : '') + '. Diagnóstico concluído.\n\n' +
+  texto('Show, anotei tudo' + (lead.nome ? ', ' + lead.nome.split(' ')[0] : '') + '.\n\n' +
     (pc && !Object.values(f.ag || {}).some(l => l.length) ? 'Previsão de contato do Aramis: *' + pc.texto + '*. ' : '') +
     ((f.ag || {}).visita && f.ag.visita.length ? 'Ele está organizando a visita com o proprietário do imóvel, no horário que você escolheu, e você será contatado por WhatsApp' + (lead.email ? ', ligação e e-mail' : ' e ligação') + ' para confirmar.' : Object.values(f.ag || {}).some(l => l.length) ? 'O horário que você escolheu já está reservado na agenda dele, e você será contatado por WhatsApp e ligação para confirmar.' : 'Ele confirma o próximo passo com você.') +
-    '\n\nAbaixo está a pauta da reunião, com tudo o que você me contou.');
+    '\n\nAqui está o resumo do que você me passou, pra conversa com o Aramis:');
   texto(pauta());
   // primeira mensagem do follow-up: explica o processo
-  texto('Assim funciona o atendimento do Aramis:\n1. Se vocês não se falarem, você recebe 3 mensagens aqui, em dias diferentes.\n2. Depois, o próprio Aramis tenta falar com você.\n3. Sem retorno, voltamos em 15 dias, depois em mais 15, depois uma vez por mês por 3 meses e, a partir daí, a cada 3 meses, sempre com novidades do que você procura.\n\nO atendimento só para quando você pedir: é só escrever ENCERRAR.\n\nPrimeiro a conta, depois a chave.');
+  texto('Se vocês ainda não se falarem, eu volto aqui de tempos em tempos com novidades do que você procura. Quando quiser parar, é só escrever ENCERRAR.');
   lead.status = 'concluido';
   lead.aba = 'Em cadência';
   acao = 'iniciar_cadencia';
   pontuar();
-  alerta = montarAlerta(lead.classe === 'A' ? 'Lead quente (A): ligar em até 5 minutos' : 'Novo lead concluiu o diagnóstico (' + lead.classe + ')');
+  alerta = montarAlerta(lead.classe === 'A' ? 'Lead quente (A): ligar em até 5 minutos' : 'Novo lead concluiu o atendimento (' + lead.classe + ')');
   reservarAgenda();
 }
 
@@ -1423,7 +1442,7 @@ function recapitulacao() {
   (f._historico || []).forEach(h => { if (!l.some(x => x.includes(h.nome))) l.push('• ' + h.nome + ' (' + h.data + ')'); });
   if (f.clareza === 'sim') l.push('• Reunião de clareza online');
   const ag = ['visita', 'fotos', 'clareza', 'reuniao'].filter(c => (f.ag || {})[c] && f.ag[c].length).map(c => CTX[c]().toLowerCase());
-  return 'Olá de novo' + (lead.nome ? ', ' + lead.nome.split(' ')[0] : '') + '! Aqui é a Dani. Recapitulando o que conversamos:\n\n' + (l.length ? l.join('\n') : '• O seu primeiro contato com o Aramis') +
+  return 'Oi de novo' + (lead.nome ? ', ' + lead.nome.split(' ')[0] : '') + '! Que bom ter você por aqui. Da última vez a gente falou de:\n\n' + (l.length ? l.join('\n') : '• O seu primeiro contato com o Aramis') +
     (ag.length ? '\n\nHorários que você escolheu: ' + ag.join(', ') + '.' : '');
 }
 function mostrarRetorno() {
@@ -1458,13 +1477,21 @@ if (ehTeste) {
     Object.assign(lead, { origem: k === 'direto' ? 'direto' : 'anuncio', anuncio: k === 'direto' ? null : { headline: 'TESTE · ' + FRENTES[k], body: null, source_id: null, source_url: 'https://teste/?frente=' + cod, ctwa_clid: null },
       frente: k === 'direto' ? null : k, objetivo: null, etapa: 'inicio', fila: [], ficha: { _frente_anuncio: k === 'direto' ? null : k, _teste: true }, status: 'em_fluxo', aba: 'Fila de hoje', nota: null, classe: null, prioridade: 'P0' });
   }
+} else if ((msg.respostaId || '').startsWith('ia_roteiro:')) {
+  // a Dani (IA) combinou um passo estruturado com o cliente: o roteiro só cuida da simulação ou da escolha do horário e devolve a conversa para a IA
+  const r = msg.respostaId.slice(11), f = lead.ficha;
+  lead.status = 'em_fluxo'; f._ia = true; f._fu = true; f._ia_roteiro = r;
+  if (r === 'simulacao') { lead.frente = lead.frente || 'imoveis'; lead.objetivo = lead.objetivo || 'comprar'; lead.fila = ['s2_valor', 's2_nasc', 's2_renda', 's2_fgts3', 's2_outro', 's2_subsidio', 's2_compradores', 's2_entrada', 's2_fgts']; }
+  else if (r === 'agenda_visita') { lead.frente = lead.frente || 'imoveis'; lead.fila = ['ag@visita']; }
+  else { f.k_canal = 'video'; lead.fila = ['ag@reuniao']; }
+  if (!proximo()) finalizarIA();
 } else if (['encerrar', 'parar', 'sair', 'stop'].includes(textoMin) || msg.respostaId === 'encerrar') {
   if (lead.status !== 'encerrado') { lead.fila = []; lead.status = 'em_fluxo'; acao = 'pausar_cadencia'; perguntar('x_motivo'); }
 } else if (msg.respostaId === 'fu_encerrar') {
   lead.status = 'encerrado'; lead.aba = 'Encerrados'; lead.motivo_encerramento = 'pediu para encerrar no follow-up'; acao = 'encerrar'; lead.fila = [];
   texto('Combinado, encerrei o seu atendimento e você não recebe mais mensagens. Se um dia quiser retomar, é só escrever aqui.');
 } else if (msg.respostaId === 'fu_agora_nao') {
-  texto('Sem problema. Fico à disposição: quando quiser, é só responder aqui.');
+  texto('Tranquilo! Quando for a hora, é só responder aqui.');
 } else if ((msg.respostaId || '').startsWith('fu_') || (msg.followup && ['inicio', 'concluido', 'pausado', 'encerrado'].includes(lead.status === 'em_fluxo' ? lead.etapa : lead.status))) {
   // resposta ao follow-up dos leads da casa: vai direto ao que o cliente escolheu
   lead.status = 'em_fluxo'; lead.origem = lead.origem === 'direto' ? 'followup' : lead.origem; acao = 'pausar_cadencia';
@@ -1479,7 +1506,7 @@ if (ehTeste) {
     texto('Perfeito' + (nome1 ? ', ' + nome1 : '') + '. Vamos lá.');
     iniciarFollowup(msg.respostaId); proximo();
   } else {
-    texto('Oi' + (nome1 ? ', ' + nome1 : '') + '! Que bom ter sua resposta. Aqui é a Dani, assistente do Aramis.');
+    texto('Oi' + (nome1 ? ', ' + nome1 : '') + '! Que bom ter sua resposta. Eu me chamo Dani, assistente pessoal do Aramis 😊');
     perguntar('fu_escolha');
   }
 } else if (msg.respostaId === 'retomar' || textoMin === 'quero retomar') {
@@ -1504,29 +1531,12 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
   if (lead.etapa === 'inicio') {
     const deImovel = lead.origem === 'anuncio' && (!lead.frente || lead.frente === 'imoveis');
     const daFrente = (lead.origem === 'anuncio' && !deImovel) || (lead.origem === 'site' && lead.frente && lead.frente !== 'imoveis');
-    // 1ª mensagem: o objetivo do Aramis (e, só para imóvel, a curiosidade do benefício)
-    // saudação curta primeiro; o conteúdo vem na mensagem seguinte
+    // 1ª mensagem (regra de 17/12/2026): só a Dani e o assunto do anúncio; a carreira do Aramis e as outras frentes ficam para o fim do primeiro contato
     const pn = lead.nome ? lead.nome.trim().split(' ')[0] : '';
-    texto('Olá' + (pn && /^[A-Za-zÀ-ÿ'-]{2,}$/.test(pn) ? ', ' + pn[0].toUpperCase() + pn.slice(1).toLowerCase() : '') + '! Tudo bem?\n\nAqui é a Dani, assistente do Aramis Stalyn Serpa Dahmer, Private Banker da Safra Invest' + '. Sou eu quem faz o seu diagnóstico.\n\nSalve o contato abaixo para reconhecer as próximas mensagens do Aramis.');
-    // cartão de contato: quem salva passa a ver "Aramis Dahmer" no topo da conversa, em vez do número
-    enviar.push({ type: 'contacts', contacts: [{ name: { formatted_name: 'Aramis Dahmer', first_name: 'Aramis', last_name: 'Dahmer' }, org: { company: 'Safra Invest', title: 'Private Banker' }, phones: [{ phone: '+55 51 2510-0139', wa_id: '555125100139', type: 'WORK' }] }] });
-    if (daFrente && textoFrente(lead.frente)) texto(textoFrente(lead.frente));
-    else texto(
-      'O objetivo do Aramis é ajudar pessoas e empresas a construir e preservar patrimônio.\n\n' +
-      (deImovel
-        ? 'Muita gente compra um imóvel no calor do momento, contando que vai ter a mesma renda pelos próximos 30 anos. Aqui a conta vem antes, para a compra caber hoje e continuar cabendo amanhã.\n\nPor que vale responder tudo: cada resposta substitui uma ligação e evita uma visita perdida. Quem conclui o diagnóstico tem retorno pessoal do Aramis com prioridade.\n\n' + TEXTO_BENEFICIO
-        : 'Muita gente toma decisões grandes no calor do momento, contando que a renda de hoje vai durar para sempre. Aqui a conta vem antes, para a decisão caber hoje e continuar cabendo amanhã.\n\nPor que vale responder: cada resposta substitui uma ligação, e o Aramis já chega sabendo do seu assunto.' +
-          (lead.origem === 'direto' ? '\n\n' + TEXTO_BENEFICIO_DIRETO : '')) +
-      '\n\n' + (deImovel ? 'Primeiro a conta, depois a chave.' : 'Primeiro a conta, depois a decisão.'));
-    // 2ª mensagem: mostra que entendeu de onde o cliente veio e apresenta as outras frentes
-    const atual = deImovel ? 'imoveis' : lead.frente;
-    texto(deImovel || daFrente
-      ? (lead.origem === 'site' ? 'Você veio pelo site para falar de ' + minuscula(atual) + ', e é por esse assunto' : 'Você chegou pelo anúncio de ' + (deImovel ? 'imóvel' : minuscula(atual)) + ', e é por ele') + ' que vamos começar.\n\nPara você conhecer, o Aramis também cuida destas frentes. Em cada uma ele faz o diagnóstico com você e, quando é o caso, indica o parceiro certo:\n\n' +
-        Object.keys(FRENTES_INFO).filter(k => k !== atual).map(linhaFrente).join('\n\n') +
-        '\n\nNo fim do atendimento ' + (deImovel ? 'do imóvel' : 'deste assunto') + ', as opções aparecem para você escolher se quiser conversar sobre alguma delas.'
-      : 'Para você conhecer, estas são as frentes de que o Aramis cuida. Em cada uma ele faz o diagnóstico com você e, quando é o caso, indica o parceiro certo:\n\n' +
-        Object.keys(FRENTES_INFO).map(linhaFrente).join('\n\n') +
-        '\n\nVamos começar pela que te trouxe aqui. No fim, você pode incluir outras.');
+    const nomeOk = pn && /^[A-Za-zÀ-ÿ'-]{2,}$/.test(pn) ? pn[0].toUpperCase() + pn.slice(1).toLowerCase() : '';
+    const assunto = deImovel ? 'imóvel' : daFrente ? minuscula(lead.frente) : null;
+    texto((nomeOk ? 'Oi, ' + nomeOk + '! ' : 'Oi! ') + 'Eu me chamo Dani, assistente pessoal do Aramis 😊' +
+      (assunto ? (lead.origem === 'site' ? ' Vi que você veio pelo site para falar de ' : ' Vi que você chegou pelo anúncio de ') + assunto + '.' : ''));
     perguntar(daFrente ? 'objetivo_frente' : deImovel ? 'objetivo_anuncio' : 'objetivo');
   } else {
     const id = lead.etapa;
@@ -1537,7 +1547,7 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
     } else if (valor === null) {
       if (textoMin === 'aramis') { lead.objetivo = 'falar'; lead.frente = lead.frente || 'direto'; lead.fila = FILA.falar.slice(); proximo(); }
       else {
-        texto(Q[id] && Q[id].t !== 't' ? 'Toque em uma das opções abaixo, por favor. Se preferir falar com o Aramis, escreva ARAMIS.' : 'Não consegui ler a resposta. Pode escrever de novo?');
+        texto(Q[id] && Q[id].t !== 't' ? 'Escolha uma das opções abaixo. Se quiser falar direto com o Aramis, escreva ARAMIS.' : 'Escreve de novo pra mim? Não entendi a resposta.');
         perguntar(id);
       }
     } else {
@@ -1555,17 +1565,19 @@ if (lead.status === 'em_fluxo' && !alerta && !enviar.length) {
             lead.fila = FILA.venda.slice(); proximo();
           } else if (f.fi_acao === 'Cadastrar agora' && lead.frente === 'f_filhos' && !(f.frentes_extra || []).length) {
             lead.status = 'concluido'; lead.aba = 'Jornada do Saber'; acao = null;
-            texto('Obrigada, ' + (lead.nome ? lead.nome.split(' ')[0] : '') + '. Qualquer dúvida sobre a Jornada do Saber, é só escrever aqui.\n\nPrimeiro a conta, depois a chave.');
+            texto('Obrigada' + (lead.nome ? ', ' + lead.nome.split(' ')[0] : '') + '! Qualquer dúvida sobre a Jornada do Saber, é só escrever aqui.');
             alerta = montarAlerta(linkOk(CONFIG.linkJornada) ? 'Jornada do Saber: link de cadastro enviado ao cliente' : 'Jornada do Saber: enviar o acesso ao cliente');
+          } else if (f._ia) {
+            finalizarIA();
           } else if (['falar', 'outros', 'empresas', 'castro', 'patrimonio'].includes(lead.objetivo) || f._fu) {
             lead.status = 'humano'; acao = null;
             if (lead.frente === 'f_carros' && ['Comprar', 'Trocar'].includes(f.car_lado)) { f.beneficio = '3 lavagens com 50% de desconto'; texto(TEXTO_BENEFICIO_CARRO); }
             const pc = prometerContato();
-            texto('Pronto, ' + (lead.nome ? lead.nome.split(' ')[0] : '') + '. A partir de agora você fala direto com o Aramis.' +
+            texto('Pronto' + (lead.nome ? ', ' + lead.nome.split(' ')[0] : '') + '! Já passei tudo pro Aramis, ele fala com você por aqui.' +
               (pc && !Object.values(lead.ficha.ag || {}).some(l => l.length) ? ' Previsão de contato: *' + pc.texto + '*.' : '') +
               (Object.values(lead.ficha.ag || {}).some(l => l.length) ? ' O horário que você escolheu já está reservado na agenda dele.' : '') +
-              (lead.objetivo === 'falar' ? ' E nessa conversa ele te conta o que só quem compra com ele recebe.' : '') +
-              '\n\nAbaixo está a pauta da reunião, com tudo o que você me contou.');
+              
+              '\n\nAqui está o resumo do que você me passou, pra conversa com ele:');
             texto(pauta());
             alerta = montarAlerta(f._fu ? 'Lead da casa respondeu ao follow-up' + (f._sim && !f._sim.erro ? ' e fez a simulação' : '') : lead.objetivo === 'falar' ? 'Cliente quer falar direto com você' : 'Novo lead de outra frente');
             reservarAgenda();
