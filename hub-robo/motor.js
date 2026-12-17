@@ -1400,7 +1400,7 @@ function finalizarIA() {
   const f = lead.ficha;
   const marcou = Object.values(f.ag || {}).some(l => l.length);
   const r = f._ia_roteiro;
-  lead.status = 'conversa'; lead.etapa = 'conversa'; lead.fila = [];
+  lead.status = 'concluido'; lead.etapa = 'conversa'; lead.fila = []; // 'concluido' é aceito pelo banco; a IA segue atendendo esse número
   if (marcou) { reservarAgenda(); alerta = montarAlerta('A Dani marcou ' + (r === 'agenda_visita' ? 'uma visita' : 'uma conversa') + ' com o cliente'); }
   else if (f._sim && !f._sim.erro) alerta = montarAlerta('Cliente fez a simulação de financiamento com a Dani' + (f._ia_credito ? ' e quer seguir para a análise de crédito' : ''));
   if (!enviar.length) texto(marcou ? 'Fechou! Qualquer coisa até lá, é só me chamar aqui.' : 'Fechou! Qualquer dúvida, é só me chamar aqui.');
