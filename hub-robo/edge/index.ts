@@ -174,7 +174,11 @@ async function responderComIA(c: Record<string, any>, msg: any, teste: boolean) 
   } else if (ld && !teste) {
     await sb.from("hub_leads").update({ ultima_msg_cliente: new Date().toISOString() }).eq("id", ld.id);
   }
-  const { data: ant } = await sb.from("hub_eventos").select("conteudo").eq("telefone", msg.telefone).eq("tipo", "ia").order("created_at", { ascending: false }).limit(8);
+  // TESTE (ou nova entrada por anúncio) zera a memória: só entram mensagens depois do início da conversa atual
+  let qAnt = sb.from("hub_eventos").select("conteudo").eq("telefone", msg.telefone).eq("tipo", "ia");
+  const inicioConversa = (ld as any)?.ficha?._inicio;
+  if (inicioConversa) qAnt = qAnt.gt("created_at", inicioConversa);
+  const { data: ant } = await qAnt.order("created_at", { ascending: false }).limit(8);
   const historico: any[] = [];
   for (const e of (ant ?? []).reverse()) {
     const k = e.conteudo ?? {};
