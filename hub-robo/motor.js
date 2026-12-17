@@ -1479,8 +1479,10 @@ if (ehTeste) {
   if (!k) {
     texto('Modo de teste. Escreva TESTE e o código da frente para começar como se o cliente viesse do anúncio dela:\n\n' + Object.entries(CODIGO_FRENTE).map(([c, f]) => '• TESTE ' + c + ' → ' + (FRENTES[f] || f)).join('\n') + '\n• TESTE direto → contato direto, sem anúncio\n\nO atendimento anterior deste número é apagado do roteiro (o CRM mantém o histórico).');
   } else {
-    Object.assign(lead, { origem: k === 'direto' ? 'direto' : 'anuncio', anuncio: k === 'direto' ? null : { headline: 'TESTE · ' + FRENTES[k], body: null, source_id: null, source_url: 'https://teste/?frente=' + cod, ctwa_clid: null },
-      frente: k === 'direto' ? null : k, objetivo: null, etapa: 'inicio', fila: [], ficha: { _frente_anuncio: k === 'direto' ? null : k, _teste: true }, status: 'em_fluxo', aba: 'Fila de hoje', nota: null, classe: null, prioridade: 'P0' });
+    // teste com IA (17/12): só simula a origem do anúncio; a conversa segue com a Dani (IA), sem menu
+    Object.assign(lead, { origem: k === 'direto' ? 'direto' : 'anuncio', anuncio: k === 'direto' ? null : { headline: FRENTES[k], body: null, source_id: null, source_url: 'https://teste/?frente=' + cod, ctwa_clid: null },
+      frente: k === 'direto' ? null : k, objetivo: null, etapa: 'conversa', fila: [], ficha: { _frente_anuncio: k === 'direto' ? null : k }, status: 'concluido', aba: 'Fila de hoje', nota: null, classe: null, prioridade: 'P0' });
+    texto('✅ Teste pronto. Agora escreva como cliente: a próxima mensagem chega à Dani como se viesse do anúncio de ' + (k === 'direto' ? 'contato direto' : minuscula(k)) + '.');
   }
 } else if ((msg.respostaId || '').startsWith('ia_roteiro:')) {
   // a Dani (IA) combinou um passo estruturado com o cliente: o roteiro só cuida da simulação ou da escolha do horário e devolve a conversa para a IA
