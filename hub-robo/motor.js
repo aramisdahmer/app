@@ -1403,6 +1403,11 @@ function finalizarIA() {
   lead.status = 'concluido'; lead.etapa = 'conversa'; lead.fila = []; // 'concluido' é aceito pelo banco; a IA segue atendendo esse número
   if (marcou) { reservarAgenda(); alerta = montarAlerta('A Dani marcou ' + (r === 'agenda_visita' ? 'uma visita' : 'uma conversa') + ' com o cliente'); }
   else if (f._sim && !f._sim.erro) alerta = montarAlerta('Cliente fez a simulação de financiamento com a Dani' + (f._ia_credito ? ' e quer seguir para a análise de crédito' : ''));
+  // regra do Aramis (17/12): carreira e outras frentes só depois que o cliente agenda, uma vez por cliente
+  if (marcou && !f._frentes_apresentadas) {
+    f._frentes_apresentadas = true;
+    texto('Agora que ficou marcado, vale você saber: além disso, o Aramis é Private Banker na Safra Invest e cuida de outras partes do patrimônio, como seguro de vida, crédito, investimentos e organização da sucessão da família. Se algum desses assuntos for importante pra você, é só me falar que eu incluo na conversa com ele.');
+  }
   if (!enviar.length) texto(marcou ? 'Fechou! Qualquer coisa até lá, é só me chamar aqui.' : 'Fechou! Qualquer dúvida, é só me chamar aqui.');
   f._ia = false; f._fu = false; f._ia_roteiro = null;
 }
